@@ -90,3 +90,8 @@ def zapspro_staff_inbox(topic_filter: str = '', theme: str = 'light', show_setti
     boot();
     </script></html>'''.replace('CONFIG_PLACEHOLDER', config)
     components.html(html, height=3600, scrolling=False)
+
+
+if __name__ == '__main__':
+    st.set_page_config(page_title='닥터잡스 어드민', layout='wide')
+    zapspro_staff_inbox()
