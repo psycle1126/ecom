@@ -26,8 +26,8 @@ export async function GET(request:NextRequest){
   const period=periods.includes(params.get('period') as Period)?params.get('period') as Period:'week';
   const kind=params.get('kind')||'chart';
   const [start,end]=bounds(period);
-  const sql=db();
   try{
+    const sql=db();
     if(kind==='channels'){
       const rows=await sql`SELECT
         CASE
@@ -111,6 +111,27 @@ export async function GET(request:NextRequest){
         AND TRIM(a.product_name)=${product} GROUP BY 1 ORDER BY supply DESC LIMIT 200`;
       return NextResponse.json({period,product,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
+    if(kind==='company_ranking'){
+      const rows=await sql`SELECT COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
+        COALESCE(SUM(quantity),0) AS quantity,COALESCE(SUM(supply_amount),0) AS supply,
+        COUNT(*)::int AS records
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        AND COALESCE(product_name,'') !~* ${excludedProducts}
+        GROUP BY 1 ORDER BY supply DESC,quantity DESC LIMIT 100`;
+      return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
+    }
+    if(kind==='company_detail'){
+      const customer=clean(params.get('customer'));
+      if(!customer)return NextResponse.json({rows:[]});
+      const rows=await sql`SELECT sale_date,COALESCE(distribution,'') AS distribution,
+        COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
+        COALESCE(product_name,'') AS product_name,COALESCE(quantity,0) AS quantity,
+        COALESCE(supply_amount,0) AS supply
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        AND COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록')=${customer}
+        ORDER BY sale_date DESC,supply_amount DESC LIMIT 200`;
+      return NextResponse.json({period,customer,rows},{headers:{'Cache-Control':'private, max-age=15'}});
+    }
     if(kind==='export'){
       const rows=await sql`SELECT sale_date,COALESCE(distribution,'') AS distribution,
         COALESCE(customer,'') AS customer,COALESCE(product_name,'') AS product_name,
@@ -166,6 +187,9 @@ export async function GET(request:NextRequest){
     return NextResponse.json({error:'지원하지 않는 조회입니다.'},{status:400});
   }catch(error){
     console.error('sales query failed',error);
+    if(error instanceof Error&&error.message.includes('DATABASE_URL')){
+      return NextResponse.json({error:'매출 데이터베이스 연결이 설정되지 않았습니다. Vercel 운영 환경에 Supabase DATABASE_URL을 등록해야 합니다.'},{status:503,headers:{'Cache-Control':'no-store'}});
+    }
     return NextResponse.json({error:'매출 자료를 불러오지 못했습니다.'},{status:500});
   }
 }
