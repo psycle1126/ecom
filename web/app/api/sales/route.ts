@@ -116,7 +116,6 @@ export async function GET(request:NextRequest){
         COALESCE(SUM(quantity),0) AS quantity,COALESCE(SUM(supply_amount),0) AS supply,
         COUNT(*)::int AS records
         FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
-        AND COALESCE(product_name,'') !~* ${excludedProducts}
         GROUP BY 1 ORDER BY supply DESC,quantity DESC LIMIT 100`;
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
