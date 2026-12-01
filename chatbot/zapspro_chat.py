@@ -15,7 +15,7 @@ ADMIN_EMAIL = os.getenv('ZAPSPRO_ADMIN_EMAIL', '')
 
 
 def zapspro_staff_inbox(topic_filter: str = '', theme: str = 'light', show_settings: bool = False):
-    image_path = Path(__file__).resolve().parent.parent / 'assets' / 'doctorjobs-office-3d.png'
+    image_path = Path(__file__).resolve().parent / 'assets' / 'doctorjobs-office-3d.png'
     image_data = 'data:image/png;base64,' + base64.b64encode(image_path.read_bytes()).decode('ascii') if image_path.exists() else ''
     config = json.dumps({
         'endpoint': ENDPOINT,
