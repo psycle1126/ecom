@@ -1,0 +1,74 @@
+html:has(.admin-shell),
+body:has(.admin-shell){height:100%;overflow:hidden}
+
+.admin-shell{
+  width:min(980px,100vw);
+  height:100dvh;
+  min-height:0;
+  margin:0 auto;
+  overflow:hidden;
+  grid-template-columns:238px minmax(0,1fr);
+}
+.admin-shell .admin-side{
+  position:relative;
+  top:auto;
+  height:100dvh;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.admin-shell .admin-main{
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+}
+.admin-shell .sticky-head{
+  position:relative;
+  top:auto;
+  z-index:40;
+  flex:none;
+}
+.admin-shell .page-body{
+  width:100%;
+  min-height:0;
+  flex:1 1 auto;
+  margin:0;
+  padding:24px 24px 34px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.sales-modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:grid;
+  place-items:center;
+  padding:clamp(12px,3vh,28px);
+}
+.sales-modal{
+  max-height:min(84dvh,780px);
+  overscroll-behavior:contain;
+}
+.sales-error{
+  padding:13px 15px;
+  border:1px solid #c66b63;
+  border-radius:10px;
+  background:#4c2929;
+  color:#ffe0da;
+  line-height:1.55;
+}
+
+@media(max-width:760px){
+  html:has(.admin-shell),body:has(.admin-shell){height:auto;overflow:auto}
+  .admin-shell{width:100%;height:auto;min-height:100dvh;overflow:visible;display:block}
+  .admin-shell .admin-side{position:static;height:auto;min-height:0;overflow:visible}
+  .admin-shell .admin-main{height:auto;min-height:0;overflow:visible}
+  .admin-shell .sticky-head{position:sticky;top:0}
+  .admin-shell .page-body{min-height:auto;overflow:visible;padding:20px 15px 70px;scrollbar-gutter:auto}
+  .sales-modal-backdrop{padding:12px}
+  .sales-modal{max-height:84dvh}
+}
