@@ -2,12 +2,13 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { widget } from './widget.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-const allowed = new Set(['https://www.zapspro.co.kr', 'https://zapspro.co.kr', 'https://farmcl-ecommerce-manager.vercel.app', 'http://localhost:8501', 'http://127.0.0.1:8501']);
+const allowed = new Set(['https://www.zapspro.co.kr', 'https://zapspro.co.kr', 'https://farmcl-ecommerce-manager.vercel.app', 'https://t5v4qebynuokcr9tzdqzrm.streamlit.app', 'http://localhost:8501', 'http://127.0.0.1:8501']);
 const json = (data: unknown, status = 200, origin = '') => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': allowed.has(origin) ? origin : '', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'vary': 'Origin' } });
 const hash = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).map(x => x.toString(16).padStart(2, '0')).join('');
 const clean = (s: unknown) => String(s ?? '').trim().slice(0, 2000);
 const idleMs = 10 * 60 * 1000;
-const adminEmail = Deno.env.get('ZAPSPRO_ADMIN_EMAIL') ?? '';
+const adminEmails = new Set((Deno.env.get('ZAPSPRO_ADMIN_EMAILS') ?? Deno.env.get('ZAPSPRO_ADMIN_EMAIL') ?? '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean));
+const rootAdminEmail = [...adminEmails][0] ?? '';
 const expired = (updatedAt: string) => Date.now() - new Date(updatedAt).getTime() >= idleMs;
 const closeIdle = async (thread: { id: string; status: string; updated_at: string }) => {
   if (thread.status === 'closed') return true;
@@ -60,7 +61,7 @@ Deno.serve(async req => {
       if (!token) return json({ error: 'unauthorized' }, 401, origin);
       const { data: authData, error: authError } = await db.auth.getUser(token);
       const authUser = authData.user;
-      if (authError || (authUser?.email?.toLowerCase() !== adminEmail && authUser?.app_metadata?.doctorjobs_admin !== true)) return json({ error: 'unauthorized' }, 401, origin);
+      if (authError || (!adminEmails.has(authUser?.email?.toLowerCase() ?? '') && authUser?.app_metadata?.doctorjobs_admin !== true)) return json({ error: 'unauthorized' }, 401, origin);
     } else if (!allowed.has(origin)) return json({ error: 'origin rejected' }, 403, origin);
     if (action === 'products' && req.method === 'GET') {
       const query = clean(url.searchParams.get('q')).slice(0, 100);
@@ -128,13 +129,13 @@ Deno.serve(async req => {
     if (action === 'staff_admin_list' && req.method === 'GET') {
       const { data: authData } = await db.auth.getUser((req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, ''));
       const currentUser = authData.user!;
-      const isRoot = currentUser.email?.toLowerCase() === adminEmail;
+      const isRoot = currentUser.email?.toLowerCase() === rootAdminEmail;
       const users = isRoot ? await db.auth.admin.listUsers({ page: 1, perPage: 1000 }) : { data: { users: [currentUser] }, error: null };
       if (users.error) throw users.error;
-      const admins = users.data.users.filter(u => u.email?.toLowerCase() === adminEmail || u.app_metadata?.doctorjobs_admin === true).map(u => ({
+      const admins = users.data.users.filter(u => adminEmails.has(u.email?.toLowerCase() ?? '') || u.app_metadata?.doctorjobs_admin === true).map(u => ({
         id: u.id,
         email: u.email,
-        root: u.email?.toLowerCase() === adminEmail,
+        root: u.email?.toLowerCase() === rootAdminEmail,
         profile: u.app_metadata?.doctorjobs_profile ?? {}
       }));
       return json({ admins, current_id: currentUser.id, can_add: isRoot }, 200, origin);
@@ -162,7 +163,7 @@ Deno.serve(async req => {
     }
     if (action === 'staff_admin_invite' && req.method === 'POST') {
       const { data: authData } = await db.auth.getUser((req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, ''));
-      if (authData.user?.email?.toLowerCase() !== adminEmail) return json({ error: '최고 관리자만 새 관리자를 추가할 수 있습니다.' }, 403, origin);
+      if (authData.user?.email?.toLowerCase() !== rootAdminEmail) return json({ error: '최고 관리자만 새 관리자를 추가할 수 있습니다.' }, 403, origin);
       const body = await req.json();
       const email = clean(body.email).toLowerCase().slice(0, 160);
       const name = clean(body.name).slice(0, 80);
