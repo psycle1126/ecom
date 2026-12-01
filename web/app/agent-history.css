@@ -1,0 +1,13 @@
+.agent-name-link{padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.agent-name-link:hover,.agent-name-link:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.agent-history-dialog{display:flex;flex-direction:column;width:min(760px,calc(100vw - 32px));height:min(86vh,900px);overflow:hidden}
+.agent-history-list{flex:none;max-height:175px;overflow:auto;margin-top:13px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.agent-history-list h3{margin:0 0 8px;font-size:14px}.agent-history-list>p,.agent-history-empty{color:var(--muted);font-size:13px}
+.agent-history-task{display:flex;align-items:center;gap:9px;width:100%;padding:6px 4px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.agent-history-task:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}.agent-history-task b{flex:none;color:var(--accent);font-size:11px}.agent-history-task span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.agent-history-task small{flex:none;color:var(--muted);font-size:11px}
+.agent-chat-history{display:flex;flex:1;flex-direction:column;gap:11px;min-height:120px;overflow:auto;padding:16px 3px}
+.agent-chat-entry{max-width:88%;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow-wrap:anywhere}
+.agent-chat-entry.from-manager{align-self:flex-end;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}.agent-chat-entry.from-agent{align-self:flex-start}
+.agent-chat-entry small{color:var(--muted);font-size:11px}.agent-chat-entry p{margin:5px 0 0;white-space:pre-wrap;line-height:1.55;font-size:13px}.agent-chat-entry .agent-chat-needs{padding-top:6px;border-top:1px solid var(--line);color:var(--accent)}
+.agent-history-compose{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding-top:12px;border-top:1px solid var(--line)}.agent-history-compose label{grid-column:1/-1;font-size:12px;font-weight:800}.agent-history-compose textarea{width:100%;min-width:0;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}.agent-history-compose .workflow-message{grid-column:1/-1;margin:0}
+@media(max-width:600px){.agent-history-dialog{height:90vh}.agent-chat-entry{max-width:96%}.agent-history-compose{grid-template-columns:1fr}.agent-history-compose button{width:100%}}
