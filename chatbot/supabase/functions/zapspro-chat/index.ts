@@ -181,12 +181,16 @@ Deno.serve(async req => {
     if (action === 'staff_task' && req.method === 'POST') {
       const body = await req.json();
       const assignee = clean(body.assignee).slice(0, 30), role = clean(body.role).slice(0, 60), instructions = clean(body.instructions).slice(0, 1500);
-      if (!['마크', '샤론', '앤'].includes(assignee) || !instructions) return json({ error: 'invalid task' }, 400, origin);
-      const task = await db.from('work_items').insert({ title: assignee + ' 업무 지시', notes: '담당: ' + assignee + ' · ' + role + '\n' + instructions });
+      const aliases: Record<string, string> = { 'mark': 'MARK', '마크': 'MARK', 'sharon': 'Sharon', '샤론': 'Sharon', 'rachel': 'Rachel', 'anne': 'Rachel', '앤': 'Rachel', '안느': 'Rachel' };
+      const canonical = aliases[assignee.toLowerCase()];
+      if (!canonical || !instructions) return json({ error: '직원 이름과 업무 지시 내용을 확인해 주세요.' }, 400, origin);
+      const integratedRole = canonical === 'Rachel' ? '브랜드 · B2B 디자인' : role;
+      const dueDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const task = await db.from('work_items').insert({ title: canonical + ' 업무 지시', notes: '담당: ' + canonical + ' · ' + integratedRole + '\n' + instructions, due_date: dueDate });
       if (task.error) throw task.error;
-      const activity = await db.from('agent_activity').insert({ role: assignee + '(' + role + ')', status: '업무 지시 등록', message: instructions.slice(0, 180), needs: instructions });
+      const activity = await db.from('agent_activity').insert({ role: canonical + '(' + integratedRole + ')', status: '업무 지시 등록', message: instructions.slice(0, 180), needs: instructions });
       if (activity.error) throw activity.error;
-      return json({ ok: true }, 200, origin);
+      return json({ ok: true, assignee: canonical, status: '업무 지시가 접수되었습니다.', report: '업무 요청을 공유 업무 목록과 직원 활동 내역에 등록했습니다. 실행 결과는 자료 접근이 가능한 업무부터 확인해 보고합니다.' }, 200, origin);
     }
     if (action === 'staff_dashboard' && req.method === 'GET') {
       const kind = url.searchParams.get('kind') ?? '';
@@ -240,6 +244,14 @@ Deno.serve(async req => {
           .order('sale_date', { ascending: false }).limit(5000);
         if (error) throw error;
         const rows = source ?? [];
+        let latestAvailableDate: string | null = rows[0]?.sale_date ?? null;
+        if (!latestAvailableDate) {
+          const { data: latest, error: latestError } = await db.from('actual_sales').select('sale_date')
+            .eq('distribution', '온라인PCO(잡스프로)').lt('sale_date', from)
+            .order('sale_date', { ascending: false }).limit(1);
+          if (latestError) throw latestError;
+          latestAvailableDate = latest?.[0]?.sale_date ?? null;
+        }
         const ids = [...new Set(rows.map(r => r.product_id).filter(Boolean))];
         const costs = new Map<number, { sku: string; name: string; cost: number; supply: number; sale: number }>();
         if (ids.length) {
@@ -252,9 +264,9 @@ Deno.serve(async req => {
           const quantity = Number(r.quantity ?? 0), total = Number(r.total ?? r.supply_amount ?? 0), profit = Number(r.profit ?? 0);
           const unitCost = Number(r.unit_cost ?? p?.cost ?? 0);
           const sale = quantity ? total / quantity : total;
-          return { date: r.sale_date, channel: r.channel, customer: r.channel, item_code: r.item_code || p?.sku || '', product_name: r.product_name || p?.name || '', quantity, consumer_price: p?.sale ?? 0, sale_price: sale, supply_price: Number(r.supply_amount ?? 0), cost: unitCost * quantity, profit, margin: total ? profit / total * 100 : null, sales: total };
+          return { date: r.sale_date, channel: r.channel, customer: r.customer || r.channel || '', item_code: r.item_code || p?.sku || '', product_name: r.product_name || p?.name || '', quantity, consumer_price: p?.sale ?? 0, sale_price: sale, supply_price: Number(r.supply_amount ?? 0), cost: unitCost * quantity, profit, margin: total ? profit / total * 100 : null, sales: total };
         }).filter(r => !q || [r.customer, r.product_name, r.item_code].some(v => String(v ?? '').toLowerCase().includes(q)));
-        if (kind === 'sales') return json({ rows: mapped, total_rows: mapped.length, source_complete: (count ?? rows.length) <= rows.length, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장' }, 200, origin);
+        if (kind === 'sales') return json({ rows: mapped, total_rows: mapped.length, source_rows: count ?? rows.length, latest_available_date: latestAvailableDate, source_complete: (count ?? rows.length) <= rows.length, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장' }, 200, origin);
         const sum = (start: Date, end: Date) => rows.filter(r => String(r.sale_date ?? '') >= dateKey(start) && String(r.sale_date ?? '') <= dateKey(end)).reduce((acc, r) => ({ sales: acc.sales + Number(r.total ?? r.supply_amount ?? 0), profit: acc.profit + Number(r.profit ?? 0) }), { sales: 0, profit: 0 });
         const comparison = url.searchParams.get('compare') ?? 'week';
         let currentRange: [Date, Date] = periods.month, previousRange: [Date, Date] = periods.prevmonth, label = '이번 달과 저번 달';
@@ -263,7 +275,7 @@ Deno.serve(async req => {
         const a = sum(...currentRange), b = sum(...previousRange), delta = a.sales - b.sales;
         const grouped = new Map<string, { product_name: string; quantity: number; sales: number; profit: number }>();
         for (const r of mapped) { const key = r.product_name || '상품명 미등록'; const old = grouped.get(key) ?? { product_name: key, quantity: 0, sales: 0, profit: 0 }; old.quantity += r.quantity; old.sales += r.sales; old.profit += r.profit; grouped.set(key, old); }
-        return json({ orders: mapped, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장', total_sales: mapped.reduce((n, r) => n + r.sales, 0), total_profit: mapped.reduce((n, r) => n + r.profit, 0), row_count: count ?? mapped.length, products: [...grouped.values()].sort((x, y) => y.sales - x.sales), comparison: { label, current: a.sales, previous: b.sales, delta, percent: b.sales ? delta / b.sales * 100 : null }, source_complete: (count ?? rows.length) <= rows.length }, 200, origin);
+        return json({ orders: mapped, latest_available_date: latestAvailableDate, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장', total_sales: mapped.reduce((n, r) => n + r.sales, 0), total_profit: mapped.reduce((n, r) => n + r.profit, 0), row_count: count ?? mapped.length, products: [...grouped.values()].sort((x, y) => y.sales - x.sales), comparison: { label, current: a.sales, previous: b.sales, delta, percent: b.sales ? delta / b.sales * 100 : null }, source_complete: (count ?? rows.length) <= rows.length }, 200, origin);
       }
       return json({ error: 'unsupported dashboard view' }, 400, origin);
     }
