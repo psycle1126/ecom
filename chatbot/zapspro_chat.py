@@ -108,7 +108,7 @@ def zapspro_staff_inbox(topic_filter: str = '', theme: str = 'light', show_setti
         html,body,[data-testid="stAppViewContainer"],[data-testid="stMain"]{height:100vh!important;min-height:0!important;overflow:hidden!important}
         [data-testid="stMainBlockContainer"]{box-sizing:border-box!important;height:100vh!important;min-height:0!important;max-width:none!important;padding:0!important;overflow:hidden!important}
         [data-testid="stMainBlockContainer"]>div{height:100%!important;min-height:0!important}
-        [data-testid="stIFrame"]{height:100%!important;min-height:0!important;overflow:hidden!important}
+        
         [data-testid="stIFrame"] iframe{height:100%!important;min-height:0!important}
         </style>""",
         unsafe_allow_html=True,
