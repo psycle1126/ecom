@@ -4,7 +4,7 @@ import {useCallback,useEffect,useState} from 'react';
 const staff=[
   {name:'마크(마케팅)',scope:'마케팅 기획·상품 분석'},
   {name:'써니(영업)',scope:'매출·원가·영업 분석'},
-  {name:'레이첼(디자인)',scope:'상품 이미지·콘텐츠 점검'},
+  {name:'Rachel(디자인)',scope:'MARK와 협업한 B2B 홍보·브랜드 디자인, 상품 대표컷·상세 이미지 점검 및 판매 개선 제안'},
   {name:'샤론(CS/발주)',scope:'주문·문의·상품 매핑 점검'},
 ];
 type Activity={id:number;checked_at:string;role:string;status:string;message:string;needs?:string|null};
@@ -13,7 +13,8 @@ type Position={role:string;scope:string};
 type Dialog={role:string;mode:'settings'|'request'|'detail'|'history';itemId?:string};
 const workKey='pharmcle-agent-work-items-v2',positionKey='pharmcle-agent-positions-v2',resetKey='pharmcle-agent-work-reset-v2';
 const kstDate=(value:string|Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
-const portrait=(role:string)=>Math.max(0,staff.findIndex(person=>person.name===role));
+const canonicalRole=(role:string)=>/^(anne|앤|레이첼|rachel)/i.test(role)?'Rachel(디자인)':role;
+const portrait=(role:string)=>canonicalRole(role).startsWith('Rachel')?3:canonicalRole(role).startsWith('샤론')?2:Math.max(0,staff.findIndex(person=>person.name===canonicalRole(role)));
 
 export default function AgentWork(){
   const [rows,setRows]=useState<Activity[]>([]),[items,setItems]=useState<WorkItem[]>([]),[positions,setPositions]=useState<Position[]>([]);
@@ -21,7 +22,7 @@ export default function AgentWork(){
   const [reply,setReply]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[resetAt,setResetAt]=useState('');
   const refresh=useCallback(async()=>{if(document.hidden)return;try{const response=await fetch('/api/agent-activity',{cache:'no-store'});if(response.ok)setRows((await response.json()).rows||[])}catch{}},[]);
   useEffect(()=>{const mark=localStorage.getItem(resetKey)||new Date().toISOString();if(!localStorage.getItem(resetKey)){localStorage.setItem(resetKey,mark);localStorage.removeItem('pharmcle-agent-work-items-v1');localStorage.removeItem('pharmcle-agent-positions-v1')}setResetAt(mark);
-    try{const saved=JSON.parse(localStorage.getItem(workKey)||'[]');if(Array.isArray(saved))setItems(saved.filter((item:WorkItem)=>item&&typeof item.title==='string'&&staff.some(person=>person.name===item.role)));const positionList=JSON.parse(localStorage.getItem(positionKey)||'[]');if(Array.isArray(positionList))setPositions(positionList.filter((position:Position)=>position&&typeof position.scope==='string'&&staff.some(person=>person.name===position.role)))}catch{}
+    try{const saved=JSON.parse(localStorage.getItem(workKey)||'[]');if(Array.isArray(saved))setItems(saved.map((item:WorkItem)=>({...item,role:canonicalRole(item?.role||'')})).filter((item:WorkItem)=>item&&typeof item.title==='string'&&staff.some(person=>person.name===item.role)));const positionList=JSON.parse(localStorage.getItem(positionKey)||'[]');if(Array.isArray(positionList))setPositions(positionList.map((position:Position)=>({...position,role:canonicalRole(position?.role||'')})).filter((position:Position)=>position&&typeof position.scope==='string'&&staff.some(person=>person.name===position.role)))}catch{}
     refresh();const timer=setInterval(refresh,10000);document.addEventListener('visibilitychange',refresh);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}},[refresh]);
   const saveItems=(next:WorkItem[])=>{setItems(next);localStorage.setItem(workKey,JSON.stringify(next))};
   const savePositions=(next:Position[])=>{setPositions(next);localStorage.setItem(positionKey,JSON.stringify(next))};
