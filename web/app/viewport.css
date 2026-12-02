@@ -2,20 +2,19 @@ html:has(.admin-shell),
 body:has(.admin-shell){height:100%;overflow:hidden}
 
 .admin-shell{
-  width:min(980px,100vw);
+  width:min(900px,100vw);
   height:100dvh;
   min-height:0;
   margin:0 auto;
   overflow:hidden;
-  grid-template-columns:238px minmax(0,1fr);
+  grid-template-columns:220px minmax(0,1fr);
 }
 .admin-shell .admin-side{
-  position:relative;
-  top:auto;
+  position:sticky;
+  top:0;
   height:100dvh;
   min-height:0;
-  overflow-y:auto;
-  overscroll-behavior:contain;
+  overflow:hidden;
 }
 .admin-shell .admin-main{
   display:flex;
@@ -25,8 +24,8 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   overflow:hidden;
 }
 .admin-shell .sticky-head{
-  position:relative;
-  top:auto;
+  position:sticky;
+  top:0;
   z-index:40;
   flex:none;
 }
@@ -46,11 +45,12 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   inset:0;
   z-index:2000;
   display:grid;
-  place-items:center;
+  place-items:start center;
   padding:clamp(12px,3vh,28px);
 }
 .sales-modal{
-  max-height:min(84dvh,780px);
+  max-height:min(calc(100dvh - 32px),780px);
+  margin-top:8px;
   overscroll-behavior:contain;
 }
 .sales-error{
