@@ -82,6 +82,20 @@ export async function GET(request:NextRequest){
       const sync=await sql`SELECT finished_at,rows_imported FROM sync_logs WHERE channel='BIMS' AND status='SUCCESS' ORDER BY id DESC LIMIT 1`;
       return NextResponse.json({totals:totals[0],popular,productCount:products[0].count,lastSalesSync:sync[0]||null},{headers:{'Cache-Control':'private, max-age=30'}});
     }
+    if(kind==='recent_sales'){
+      const [y,m,d]=kstToday().split('-').map(Number);
+      const recentStart=iso(new Date(y,m-1,d-89));
+      const [rows,sync]=await Promise.all([
+        sql`SELECT sale_date,COALESCE(distribution,'') AS distribution,
+          COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
+          COALESCE(product_name,'') AS product_name,COALESCE(quantity,0) AS quantity,
+          COALESCE(supply_amount,0) AS supply
+          FROM actual_sales WHERE sale_date>=${recentStart} AND sale_date<${end}
+          ORDER BY sale_date DESC,supply_amount DESC LIMIT 20`,
+        sql`SELECT finished_at,rows_imported FROM sync_logs WHERE channel='BIMS' AND status='SUCCESS' ORDER BY id DESC LIMIT 1`
+      ]);
+      return NextResponse.json({rows,lastSalesSync:sync[0]||null},{headers:{'Cache-Control':'private, max-age=30'}});
+    }
     if(kind==='chart'){
       const bucket=period==='year'?'month':period==='quarter'?'week':'day';
       const rows=await sql`SELECT date_trunc(${bucket},sale_date::date)::date::text AS label,
