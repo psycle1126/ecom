@@ -2,8 +2,19 @@ import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
 
 export const dynamic='force-dynamic';
-const employees=['마크(마케팅)','써니(영업)','레이첼(디자인)','샤론(CS/발주)'] as const;
+const employees=['마크(마케팅)','써니(영업)','Rachel(디자인)','샤론(CS/발주)'] as const;
 type Employee=typeof employees[number];
+const employeeAlias:Record<string,Employee>={
+  '마크':employees[0],'마크(마케팅)':employees[0],
+  '써니':employees[1],'써니(영업)':employees[1],
+  'anne':employees[2],'anne(디자인)':employees[2],'앤':employees[2],'앤(디자인)':employees[2],
+  'rachel':employees[2],'rachel(디자인)':employees[2],'레이첼':employees[2],'레이첼(디자인)':employees[2],
+  '샤론':employees[3],'샤론(cs/발주)':employees[3],
+};
+function resolveEmployee(value:string):Employee|null{
+  const key=value.trim().replace(/\s+/g,'').toLocaleLowerCase('ko-KR');
+  return employeeAlias[key]||null;
+}
 const number=(value:unknown)=>Number(value||0).toLocaleString('ko-KR');
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 
@@ -27,10 +38,12 @@ async function perform(role:Employee,message:string){
     const top=rows.map((r,i)=>`${i+1}위 ${r.product_name} ${number(r.quantity)}개`).join(' · ');
     return `이번 달 판매량 상위 상품 점검 완료: ${top||'판매자료 없음'}. “${message}”의 기획안은 이 상품의 고객 용도·검색어·혜택 문구부터 검토해 주세요. 실시간 광고 순위는 검색 채널 연결 전이므로 확인된 순위로 제시하지 않습니다.`;
   }
-  if(role==='레이첼(디자인)'){
+  if(role==='Rachel(디자인)'){
     const rows=await sql`SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE NULLIF(TRIM(image_url),'') IS NULL)::int AS missing FROM products WHERE COALESCE(active,1)<>0`;
     const samples=await sql`SELECT name,sku FROM products WHERE COALESCE(active,1)<>0 AND NULLIF(TRIM(image_url),'') IS NULL ORDER BY id DESC LIMIT 3`;
-    return `상품 이미지 점검 완료: 운영상품 ${number(rows[0].total)}개 중 대표 이미지 미등록 ${number(rows[0].missing)}개입니다.${samples.length?' 우선 점검: '+samples.map(r=>`${r.name}(${r.sku})`).join(' · ')+'.':''} “${message}”의 상세 시안 제작에는 원본 이미지와 수정 대상 상품코드가 필요합니다.`;
+    const popular=await sql`SELECT TRIM(product_name) AS name,SUM(quantity) AS quantity FROM actual_sales WHERE sale_date>=${month} AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)' GROUP BY 1 ORDER BY quantity DESC LIMIT 3`;
+    const trends=popular.map((r,i)=>`${i+1}위 ${r.name} ${number(r.quantity)}개`).join(' · ');
+    return `디자인·상품 개선 통합 점검: 운영상품 ${number(rows[0].total)}개 중 대표 이미지 미등록 ${number(rows[0].missing)}개입니다.${samples.length?' 우선 이미지 점검: '+samples.map(r=>`${r.name}(${r.sku})`).join(' · ')+'.':''} 이번 달 판매 상위 상품은 ${trends||'자료 없음'}입니다. MARK와 함께 상위 상품의 B2B 기획전·브랜드 홍보 디자인 후보로 검토합니다. 시안 제작에는 원본 이미지와 수정할 상품코드가 필요합니다. 요청 “${message}”.`;
   }
   const orders=await sql`SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE order_status NOT IN ('DELIVERED','CANCELLED'))::int AS open FROM orders WHERE order_date>=${month}`;
   const unmapped=await sql`SELECT COUNT(*)::int AS count FROM channel_products WHERE product_id IS NULL`;
@@ -43,8 +56,9 @@ export async function POST(request:NextRequest){
   let message='',requestedRole='';
   try{const body=await request.json();message=String(body.message||'').trim().slice(0,500);requestedRole=String(body.role||'')}catch{return NextResponse.json({error:'메시지를 읽을 수 없습니다.'},{status:400})}
   if(!message)return NextResponse.json({error:'업무 내용을 입력해 주세요.'},{status:400});
-  if(requestedRole&&!employees.includes(requestedRole as Employee))return NextResponse.json({error:'담당 직원을 선택해 주세요.'},{status:400});
-  const role:Employee=requestedRole as Employee||(/매출|판매량|영업|공급가액/.test(message)?employees[1]:/이미지|상세|디자인/.test(message)?employees[2]:/상품|재고|주문|문의|발주|CS/.test(message)?employees[3]:employees[0]);
+  const resolvedRole=requestedRole?resolveEmployee(requestedRole):null;
+  if(requestedRole&&!resolvedRole)return NextResponse.json({error:'담당 직원을 찾을 수 없습니다. Rachel(디자인) 또는 목록에 표시된 직원 이름을 선택해 주세요.'},{status:400});
+  const role:Employee=resolvedRole||(/매출|판매량|영업|공급가액/.test(message)?employees[1]:/이미지|상세|디자인/.test(message)?employees[2]:/상품|재고|주문|문의|발주|CS/.test(message)?employees[3]:employees[0]);
   try{
     const sql=db();
     await sql`INSERT INTO agent_activity(role,status,message) VALUES (${role},'지시',${message})`;
