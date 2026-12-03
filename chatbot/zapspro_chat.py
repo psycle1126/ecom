@@ -10,7 +10,7 @@ import streamlit.components.v1 as components
 
 ENDPOINT = 'https://tfdmuqxqdmhnrwplycfw.supabase.co/functions/v1/zapspro-chat'
 SUPABASE_URL = 'https://tfdmuqxqdmhnrwplycfw.supabase.co'
-SUPABASE_KEY = 'sb_publishable_7YE5LKYCTMYpbIMlBGQGCQ_-onZP0Nn'quick-dock-panel
+SUPABASE_KEY = 'sb_publishable_7YE5LKYCTMYpbIMlBGQGCQ_-onZP0Nn'
 
 
 def configured_value(name: str, fallback: str = '') -> str:
