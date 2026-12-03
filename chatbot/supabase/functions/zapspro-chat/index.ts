@@ -195,16 +195,24 @@ Deno.serve(async req => {
     if (action === 'staff_dashboard' && req.method === 'GET') {
       const kind = url.searchParams.get('kind') ?? '';
       if (kind === 'catalog') {
+        const period = url.searchParams.get('period') ?? 'month';
+        const query = clean(url.searchParams.get('q')).toLocaleLowerCase('ko-KR');
+        const kstToday = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        const year = kstToday.getUTCFullYear(), month = kstToday.getUTCMonth(), day = kstToday.getUTCDate();
+        const startDate = period === 'today'
+          ? `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+          : period === 'year'
+            ? `${year}-01-01`
+            : `${year}-${String(month + 1).padStart(2, '0')}-01`;
         const { data, error } = await db.from('channel_products')
           .select('product_id,channel_product_id,channel_product_name,seller_management_code,sale_price,discounted_price,stock_quantity,status_type,display_status,last_synced_at,image_url,in_current_catalog')
           .eq('channel', 'GODOMALL').eq('active', 1)
           .or('in_current_catalog.eq.1,in_current_catalog.is.null')
-          .order('channel_product_name').limit(300);
+          .order('channel_product_name').limit(1000);
         if (error) throw error;
-        const products = data ?? [];
-        const yearStart = new Date().getFullYear() + '-01-01';
+        const products = (data ?? []).filter(p => !query || [p.channel_product_name, p.seller_management_code, p.channel_product_id].some(value => String(value ?? '').toLocaleLowerCase('ko-KR').includes(query)));
         const { data: sales, error: salesError } = await db.from('actual_sales').select('item_code,quantity,total,profit')
-          .eq('distribution', '온라인PCO(잡스프로)').gte('sale_date', yearStart).limit(5000);
+          .eq('distribution', '온라인PCO(잡스프로)').gte('sale_date', startDate).limit(5000);
         if (salesError) throw salesError;
         const stats = new Map<string, { sold_quantity: number; sales_amount: number; profit_amount: number }>();
         for (const row of sales ?? []) {

@@ -8,7 +8,6 @@ const Dashboard=dynamic(()=>import('./dashboard'),{loading:pending});
 const SalesWidgets=dynamic(()=>import('./sales-widgets'),{loading:pending});
 const WorkBoard=dynamic(()=>import('./workboard'),{loading:pending});
 const ProductList=dynamic(()=>import('./product-list'),{loading:pending});
-const TeamConsole=dynamic(()=>import('./team-console'),{loading:pending});
 const AgentWork=dynamic(()=>import('./agent-work'),{loading:pending});
 const SalesReportActions=dynamic(()=>import('./sales-report-actions'),{loading:pending});
 const ProductWorkflows=dynamic(()=>import('./product-workflows'),{loading:pending});
@@ -104,7 +103,6 @@ export default function Admin({connectedChannels=[]}:{connectedChannels?:string[
   const [title,setTitle]=useState('');
   const [tasks,setTasks]=useState<Task[]>([]);
   const [usage,setUsage]=useState<{five_hour_remaining:number;weekly_remaining:number;checked_at:string}|null>(null);
-  const [teamOpen,setTeamOpen]=useState(false);
   const current=navigation.find(n=>n.key===page)!;
   useEffect(()=>{const saved=window.localStorage.getItem('pharmcle-theme');if(saved==='dark')setTheme('dark')},[]);
   useEffect(()=>{try{const saved=JSON.parse(window.localStorage.getItem('pharmcle-work-plans')||'[]');if(Array.isArray(saved))setTasks(saved.filter(t=>typeof t.title==='string'&&typeof t.role==='string').slice(0,50))}catch{}},[]);
@@ -113,7 +111,7 @@ export default function Admin({connectedChannels=[]}:{connectedChannels?:string[
   const chooseTheme=(value:'light'|'dark')=>{setTheme(value);window.localStorage.setItem('pharmcle-theme',value)};
   const openTask=(name=roles[0].name)=>{setRole(name);setModal(true)};
   const addTask=()=>{if(!title.trim())return;const next=[{id:Date.now(),role,title:title.trim(),plan:createWorkPlan(role,title.trim())},...tasks].slice(0,50);setTasks(next);window.localStorage.setItem('pharmcle-work-plans',JSON.stringify(next));setTitle('');setModal(false);setPage('work')};
-  return <div className="admin-shell" data-theme={theme} data-team-open={teamOpen}>
+  return <div className="admin-shell" data-theme={theme}>
     <aside className="admin-side">
       <button className="brand brand-home" aria-label="메인 페이지로 이동" onClick={()=>choosePage('home')}><img className="brand-color-image" src="/pharmcle_logo_day.svg" alt="PHARMCLE 로고"/><img className="brand-white-image" src="/pharmcle_logo_night.svg" alt="PHARMCLE 흰색 로고"/></button>
       <ClockWeather/>
@@ -122,19 +120,18 @@ export default function Admin({connectedChannels=[]}:{connectedChannels?:string[
       <div className="side-bottom"><div className="usage-title">CODEX 사용 한도</div><div className="usage-pair"><div><span className="usage-ring" aria-label="5시간 남은 용량">{usage?.five_hour_remaining??'—'}%</span><span><b>5시간</b><strong>{usage?.five_hour_remaining??'—'}%</strong></span></div><div><span className="usage-ring" aria-label="주간 남은 용량">{usage?.weekly_remaining??'—'}%</span><span><b>주간</b><strong>{usage?.weekly_remaining??'—'}%</strong></span></div></div><small>{usage?`남은 용량 · ${new Date(usage.checked_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} 확인`:'남은 용량 · 계정 연동 전'}</small><div className="connection-note"><i/> 연결 설정 대기<strong>쇼핑몰 공식 API 인증 필요</strong></div><small>© PHARMCLE · 관리자 화면</small></div>
     </aside>
     <main className="admin-main"><div className="sticky-head"><header className="topbar"><div>팜클 <span>/</span> {current.name}{subpage&&<><span>/</span> {subpage}</>}</div><div className="topbar-actions"><button className="avatar" onClick={()=>choosePage('settings')} aria-label="설정 열기">P</button><div className="theme-switch" role="group" aria-label="화면 모드"><button className={theme==='light'?'active':''} onClick={()=>chooseTheme('light')} aria-pressed={theme==='light'}>☀ 일반모드</button><button className={theme==='dark'?'active':''} onClick={()=>chooseTheme('dark')} aria-pressed={theme==='dark'}>☾ 야간모드</button></div><button className="topbar-refresh" onClick={()=>window.location.reload()} aria-label="플랫폼 새로고침" title="플랫폼 새로고침">↻</button></div></header><Ticker/></div>
-      <div className="page-body"><div className="page-head"><div><span className="eyebrow">PHARMCLE WORKSPACE</span><h1>{subpage||current.name}</h1><p>{flows[page].subtitle}</p></div><button className="button-primary" onClick={()=>setTeamOpen(true)}>✦ AI 직원 업무대화</button></div>
+      <div className="page-body"><div className="page-head"><div><span className="eyebrow">PHARMCLE WORKSPACE</span><h1>{subpage||current.name}</h1><p>{flows[page].subtitle}</p></div></div>
       {page==='home'&&<Dashboard onPage={setPage} />}
       {page==='products'&&(!subpage||subpage==='운영상품'?<ProductList/>:subpage==='쇼핑몰 상품관리'?<ChannelProductManager/>:<ProductWorkflows view={subpage}/>)}
       {page==='orders'&&<OrdersConsole view={subpage||'주문서 수집'}/>}
       {page==='research'&&<MarketResearch/>}
       {page==='sales'&&<><SalesReportActions/><div className="notice"><strong>중소기업 ERP 기본판매현황</strong><span>영업2부 · 이커머스팀의 출고일자 기준 자료를 사용합니다. 모든 매출 금액은 부가세를 제외한 공급가액입니다.</span></div><div className="dash-grid sales-analysis-grid"><SalesWidgets/></div></>}
       {page==='channels'&&<><div className="notice"><strong>쇼핑몰 공식 API 연결 현황</strong><span>API 인증뿐 아니라 실제 상품 조회까지 성공한 채널을 연동중으로 표시합니다. 과거 수집본은 연결로 간주하지 않습니다.</span></div><div className="channel-grid">{channels.map(c=>{const connected=connectedChannels.includes(channelCodes[c.name]);return <article className="channel-card" key={c.name}><div className="card-top"><span className="channel-mark large" style={{background:c.color}}>{c.mark}</span><small className={`status channel-status ${connected?'connected':'disconnected'}`}><span aria-hidden="true">{connected?'●':'○'}</span> {connected?'연동중':'연결 전'}</small></div><h3>{c.name}</h3><p>{c.scope}</p><div className="card-foot"><a href={c.url} target="_blank" rel="noopener noreferrer">공식 연결 페이지 열기 ↗</a><small>{connected?'상품 조회 검증 완료':'API 조회 확인 필요'}</small></div></article>})}</div></>}
-      {page==='work'&&<><AgentWork/><WorkBoard/></>}
+      {page==='work'&&<WorkBoard/>}
       {page==='cs'&&<><div className="notice"><strong>이 플랫폼의 CS 상담은 기존 잡스프로몰 고객센터와 분리됐습니다.</strong><span>기존 고객 대화·답변·알림은 이 화면에 표시되지 않습니다. 이 플랫폼 전용 상담 채널은 별도로 연결할 예정입니다.</span></div><div className="feature-grid"><div className="feature"><span>◎</span><h3>전용 상담원 대화함</h3><p>기존 고객센터와 분리된 새 상담 채널을 연결할 때 활성화됩니다.</p><b>연결 전</b></div><div className="feature"><span>✉</span><h3>쇼핑몰 문의함</h3><p>채널별 공식 문의 API 인증 후 수집과 답변 전송을 연결합니다.</p><b>연결 대기</b></div></div><MailDesk/></>}
       {!['home','channels','work','cs','sales','products','orders','research'].includes(page)&&<><div className="notice"><strong>이 기능은 연결 설계 단계입니다.</strong><span>운영 데이터가 비어 있어 수집과 외부 전송은 활성화하지 않았습니다.</span></div><div className="flow-grid"><section className="panel"><div className="panel-head"><div><span className="eyebrow">WORKFLOW</span><h3>업무 흐름</h3></div><small className="status">연결 준비</small></div><div className="steps">{flows[page].steps.map((s,i)=><div key={s}><span>{String(i+1).padStart(2,'0')}</span><strong>{s}</strong></div>)}</div></section><section className="panel"><span className="eyebrow">NEXT STEP</span><h3>연동 준비가 필요합니다</h3><p className="flow-copy">공식 API 권한을 확인하고 읽기·쓰기 테스트를 통과한 채널부터 실제 데이터를 표시합니다. 외부 전송에는 승인과 결과 기록을 붙입니다.</p><button className="button-outline" onClick={()=>setPage('channels')}>채널 연결 확인</button></section></div></>}
       </div></main>
-      <footer className="channel-dock" aria-label="쇼핑몰 관리자 바로가기">{channels.map(c=><a key={c.name} href={channelAdminLinks[c.name]} target="_blank" rel="noopener noreferrer" title={c.name}><span className="channel-mark" style={{background:c.color}}>{c.mark}</span><b>{c.name.split(' · ')[0]}</b></a>)}</footer>
-      {<div className={`team-dock ${teamOpen?'open':''}`}><button className="team-dock-toggle" onClick={()=>setTeamOpen(value=>!value)} aria-expanded={teamOpen} aria-controls="team-dock-panel">✦ AI 직원 업무대화 {teamOpen?'×':'열기'}</button><div id="team-dock-panel" className="team-dock-panel" hidden={!teamOpen}>{teamOpen&&<TeamConsole/>}</div></div>}
+      <AgentWork showDashboard={page==='work'}/>
 
       {modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setModal(false)} aria-label="닫기">×</button><span className="eyebrow">NEW TASK</span><h2 id="task-modal-title">업무 지시 작성</h2><p>담당 역할에 맞는 점검안을 즉시 작성합니다. 이 브라우저에 저장되며 외부 자료 조회·자동 전송은 실행하지 않습니다.</p><label>담당 AI 직원<select value={role} onChange={e=>setRole(e.target.value)}>{roles.map(r=><option key={r.name}>{r.name}</option>)}</select></label><label>업무 내용<input value={title} onChange={e=>setTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()} placeholder="예: 이번 주 기획전 아이디어" autoFocus/></label><button className="button-primary" onClick={addTask}>업무안 생성</button></div></div>}
   </div>;
