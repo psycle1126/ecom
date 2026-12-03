@@ -106,13 +106,15 @@ export async function GET(request:NextRequest){
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
     if(kind==='ranking'||kind==='price_ranking'){
+      const q=clean(params.get('q')).slice(0,120);
       const rows=await sql`SELECT COALESCE(NULLIF(TRIM(a.product_name),''),'품목명 없음') AS name,
         COALESCE(SUM(a.quantity),0) AS quantity,COALESCE(SUM(a.supply_amount),0) AS supply,
         CASE WHEN COUNT(*)=COUNT(a.unit_cost) THEN SUM(a.profit) ELSE NULL END AS profit
         FROM actual_sales a
         WHERE a.sale_date >= ${start} AND a.sale_date < ${end} AND a.distribution=${sourceDistribution}
+          AND (${q}='' OR a.product_name ILIKE ${`%${q}%`})
           AND COALESCE(a.product_name,'') !~* ${excludedProducts}
-        GROUP BY 1 ORDER BY ${kind==='ranking'?sql`quantity DESC,supply DESC`:sql`supply DESC,quantity DESC`} LIMIT 10`;
+        GROUP BY 1 ORDER BY ${kind==='ranking'?sql`quantity DESC,supply DESC`:sql`supply DESC,quantity DESC`} LIMIT 8`;
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
     if(kind==='customer_breakdown'){
