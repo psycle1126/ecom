@@ -28,6 +28,7 @@ export async function GET(request:NextRequest){
   const [start,end]=bounds(period);
   try{
     const sql=db();
+    const sourceDistribution='온라인PCO(잡스프로)';
     if(kind==='channels'){
       const rows=await sql`SELECT
         CASE
@@ -44,7 +45,7 @@ export async function GET(request:NextRequest){
           ELSE '잡스프로(B2B)'
         END AS channel,
         COUNT(*)::int AS records,COALESCE(SUM(supply_amount),0) AS supply
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         GROUP BY 1 ORDER BY supply DESC`;
       const total=rows.reduce((sum,row)=>sum+Number(row.supply||0),0);
       return NextResponse.json({period,start,end,total,rows},{headers:{'Cache-Control':'private, max-age=30'}});
@@ -72,9 +73,9 @@ export async function GET(request:NextRequest){
         COUNT(*) FILTER (WHERE a.sale_date >= ${lastMonthStart} AND a.sale_date < ${monthStart} AND a.unit_cost IS NULL)::int AS last_month_unknown,
         COUNT(*) FILTER (WHERE a.unit_cost IS NULL)::int AS year_unknown
         FROM actual_sales a
-        WHERE a.sale_date >= ${yearStart} AND a.sale_date < ${end}`;
+        WHERE a.sale_date >= ${yearStart} AND a.sale_date < ${end} AND a.distribution=${sourceDistribution}`;
       const popular=await sql`SELECT TRIM(product_name) AS name, SUM(quantity) AS quantity
-        FROM actual_sales WHERE sale_date >= ${monthStart} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${monthStart} AND sale_date < ${end} AND distribution=${sourceDistribution}
         AND COALESCE(product_name,'') !~* ${excludedProducts}
         AND NULLIF(TRIM(product_name),'') IS NOT NULL
         GROUP BY 1 ORDER BY quantity DESC LIMIT 3`;
@@ -90,7 +91,7 @@ export async function GET(request:NextRequest){
           COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
           COALESCE(product_name,'') AS product_name,COALESCE(quantity,0) AS quantity,
           COALESCE(supply_amount,0) AS supply
-          FROM actual_sales WHERE sale_date>=${recentStart} AND sale_date<${end}
+          FROM actual_sales WHERE sale_date>=${recentStart} AND sale_date<${end} AND distribution=${sourceDistribution}
           ORDER BY sale_date DESC,supply_amount DESC LIMIT 20`,
         sql`SELECT finished_at,rows_imported FROM sync_logs WHERE channel='BIMS' AND status='SUCCESS' ORDER BY id DESC LIMIT 1`
       ]);
@@ -100,7 +101,7 @@ export async function GET(request:NextRequest){
       const bucket=period==='year'?'month':period==='quarter'?'week':'day';
       const rows=await sql`SELECT date_trunc(${bucket},sale_date::date)::date::text AS label,
         COALESCE(SUM(supply_amount),0) AS supply,COUNT(*)::int AS records
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         GROUP BY 1 ORDER BY 1`;
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
@@ -109,7 +110,7 @@ export async function GET(request:NextRequest){
         COALESCE(SUM(a.quantity),0) AS quantity,COALESCE(SUM(a.supply_amount),0) AS supply,
         CASE WHEN COUNT(*)=COUNT(a.unit_cost) THEN SUM(a.profit) ELSE NULL END AS profit
         FROM actual_sales a
-        WHERE a.sale_date >= ${start} AND a.sale_date < ${end}
+        WHERE a.sale_date >= ${start} AND a.sale_date < ${end} AND a.distribution=${sourceDistribution}
           AND COALESCE(a.product_name,'') !~* ${excludedProducts}
         GROUP BY 1 ORDER BY ${kind==='ranking'?sql`quantity DESC,supply DESC`:sql`supply DESC,quantity DESC`} LIMIT 10`;
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
@@ -121,7 +122,7 @@ export async function GET(request:NextRequest){
         COALESCE(SUM(a.quantity),0) AS quantity,COALESCE(SUM(a.supply_amount),0) AS supply,
         CASE WHEN COUNT(*)=COUNT(a.unit_cost) THEN SUM(a.profit) ELSE NULL END AS profit
         FROM actual_sales a
-        WHERE a.sale_date >= ${start} AND a.sale_date < ${end}
+        WHERE a.sale_date >= ${start} AND a.sale_date < ${end} AND a.distribution=${sourceDistribution}
         AND TRIM(a.product_name)=${product} GROUP BY 1 ORDER BY supply DESC LIMIT 200`;
       return NextResponse.json({period,product,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
@@ -129,7 +130,7 @@ export async function GET(request:NextRequest){
       const rows=await sql`SELECT COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
         COALESCE(SUM(quantity),0) AS quantity,COALESCE(SUM(supply_amount),0) AS supply,
         COUNT(*)::int AS records
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         GROUP BY 1 ORDER BY supply DESC,quantity DESC LIMIT 100`;
       return NextResponse.json({period,start,end,rows},{headers:{'Cache-Control':'private, max-age=15'}});
     }
@@ -140,7 +141,7 @@ export async function GET(request:NextRequest){
         COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록') AS customer,
         COALESCE(product_name,'') AS product_name,COALESCE(quantity,0) AS quantity,
         COALESCE(supply_amount,0) AS supply
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         AND COALESCE(NULLIF(TRIM(customer),''),'거래처 미등록')=${customer}
         ORDER BY sale_date DESC,supply_amount DESC LIMIT 200`;
       return NextResponse.json({period,customer,rows},{headers:{'Cache-Control':'private, max-age=15'}});
@@ -149,7 +150,7 @@ export async function GET(request:NextRequest){
       const rows=await sql`SELECT sale_date,COALESCE(distribution,'') AS distribution,
         COALESCE(customer,'') AS customer,COALESCE(product_name,'') AS product_name,
         COALESCE(quantity,0) AS quantity,COALESCE(supply_amount,0) AS supply
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         ORDER BY sale_date,customer,product_name LIMIT 100000`;
       const cell=(value:unknown)=>{
         const raw=String(value??'');
@@ -177,7 +178,7 @@ export async function GET(request:NextRequest){
           COALESCE(customer,'') AS customer,COALESCE(product_name,'') AS product_name,
           COALESCE(SUM(quantity),0) AS quantity,COALESCE(SUM(supply_amount),0) AS supply,
           COUNT(*)::int AS records
-          FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+          FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
           AND COALESCE(product_name,'') !~* ${excludedProducts}
           AND (${!distribution} OR distribution ILIKE ${distributionLike} ESCAPE '\')
           AND (${!customer} OR customer ILIKE ${customerLike} ESCAPE '\')
@@ -189,7 +190,7 @@ export async function GET(request:NextRequest){
       const rows=await sql`SELECT sale_date,COALESCE(distribution,'') AS distribution,
         COALESCE(customer,'') AS customer,COALESCE(product_name,'') AS product_name,
         COALESCE(quantity,0) AS quantity,COALESCE(supply_amount,0) AS supply
-        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end}
+        FROM actual_sales WHERE sale_date >= ${start} AND sale_date < ${end} AND distribution=${sourceDistribution}
         AND COALESCE(product_name,'') !~* ${excludedProducts}
         AND (${!distribution} OR distribution ILIKE ${distributionLike} ESCAPE '\')
         AND (${!customer} OR customer ILIKE ${customerLike} ESCAPE '\')
