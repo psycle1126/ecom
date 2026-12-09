@@ -214,14 +214,14 @@ Deno.serve(async req => {
           .order('channel_product_name').limit(1000);
         if (error) throw error;
         const products = (data ?? []).filter(p => !query || [p.channel_product_name, p.seller_management_code, p.channel_product_id].some(value => String(value ?? '').toLocaleLowerCase('ko-KR').includes(query)));
-        const { data: sales, error: salesError } = await db.from('actual_sales').select('item_code,quantity,total,profit')
+        const { data: sales, error: salesError } = await db.from('actual_sales').select('item_code,quantity,supply_amount,profit')
           .eq('distribution', '온라인PCO(잡스프로)').gte('sale_date', startDate).lte('sale_date', endDate).limit(5000);
         if (salesError) throw salesError;
         const stats = new Map<string, { sold_quantity: number; sales_amount: number; profit_amount: number }>();
         for (const row of sales ?? []) {
           const key = String(row.item_code ?? ''); if (!key) continue;
           const old = stats.get(key) ?? { sold_quantity: 0, sales_amount: 0, profit_amount: 0 };
-          old.sold_quantity += Number(row.quantity ?? 0); old.sales_amount += Number(row.total ?? 0); old.profit_amount += Number(row.profit ?? 0); stats.set(key, old);
+          old.sold_quantity += Number(row.quantity ?? 0); old.sales_amount += Number(row.supply_amount ?? 0); old.profit_amount += Number(row.profit ?? 0); stats.set(key, old);
         }
         const productStats = (p: (typeof products)[number]) => stats.get(String(p.seller_management_code ?? '')) ?? stats.get(String(p.channel_product_id ?? '')) ?? { sold_quantity: 0, sales_amount: 0, profit_amount: 0 };
         const maxSales = Math.max(1, ...products.map(p => productStats(p).sold_quantity));
@@ -272,18 +272,26 @@ Deno.serve(async req => {
         }
         const mapped = rows.map(r => {
           const p = costs.get(Number(r.product_id));
-          const quantity = Number(r.quantity ?? 0), total = Number(r.total ?? r.supply_amount ?? 0), profit = Number(r.profit ?? 0);
+          const quantity = Number(r.quantity ?? 0), total = Number(r.supply_amount ?? 0), profit = Number(r.profit ?? 0);
           const unitCost = Number(r.unit_cost ?? p?.cost ?? 0);
           const sale = quantity ? total / quantity : total;
           return { date: r.sale_date, channel: r.channel, customer: r.customer || r.channel || '', item_code: r.item_code || p?.sku || '', product_name: r.product_name || p?.name || '', quantity, consumer_price: p?.sale ?? 0, sale_price: sale, supply_price: Number(r.supply_amount ?? 0), cost: unitCost * quantity, profit, margin: total ? profit / total * 100 : null, sales: total };
         }).filter(r => !q || [r.customer, r.product_name, r.item_code].some(v => String(v ?? '').toLowerCase().includes(q)));
         if (kind === 'sales') return json({ rows: mapped, total_rows: mapped.length, source_rows: count ?? rows.length, latest_available_date: latestAvailableDate, source_complete: (count ?? rows.length) <= rows.length, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장' }, 200, origin);
-        const sum = (start: Date, end: Date) => rows.filter(r => String(r.sale_date ?? '') >= dateKey(start) && String(r.sale_date ?? '') <= dateKey(end)).reduce((acc, r) => ({ sales: acc.sales + Number(r.total ?? r.supply_amount ?? 0), profit: acc.profit + Number(r.profit ?? 0) }), { sales: 0, profit: 0 });
+        const sum = async (start: Date, end: Date) => {
+          const {data, error, count} = await db.from('actual_sales')
+            .select('supply_amount,profit', {count:'exact'})
+            .eq('distribution','온라인PCO(잡스프로)')
+            .gte('sale_date',dateKey(start)).lte('sale_date',dateKey(end)).limit(5000);
+          if(error) throw error;
+          if((count ?? 0)>5000) throw new Error('comparison range exceeds verified row limit');
+          return (data ?? []).reduce((acc,r)=>({sales:acc.sales+Number(r.supply_amount ?? 0),profit:acc.profit+Number(r.profit ?? 0)}),{sales:0,profit:0});
+        };
         const comparison = url.searchParams.get('compare') ?? 'week';
         let currentRange: [Date, Date] = periods.month, previousRange: [Date, Date] = periods.prevmonth, label = '이번 달과 저번 달';
         if (comparison === 'day') { currentRange = periods.today; previousRange = periods.yesterday; label = '오늘과 어제'; }
         else if (comparison === 'week') { const weekday = (todayDate.getUTCDay() + 6) % 7; const monday = new Date(todayDate.getTime() - weekday * 86400000); currentRange = [monday, todayDate]; previousRange = [new Date(monday.getTime() - 7 * 86400000), new Date(monday.getTime() - 86400000)]; label = '이번 주와 저번 주'; }
-        const a = sum(...currentRange), b = sum(...previousRange), delta = a.sales - b.sales;
+        const [a,b] = await Promise.all([sum(...currentRange),sum(...previousRange)]), delta = a.sales - b.sales;
         const grouped = new Map<string, { product_name: string; quantity: number; sales: number; profit: number }>();
         for (const r of mapped) { const key = r.product_name || '상품명 미등록'; const old = grouped.get(key) ?? { product_name: key, quantity: 0, sales: 0, profit: 0 }; old.quantity += r.quantity; old.sales += r.sales; old.profit += r.profit; grouped.set(key, old); }
         return json({ orders: mapped, latest_available_date: latestAvailableDate, source: 'actual_sales · 유통 - 온라인 PCO ERP 원장', total_sales: mapped.reduce((n, r) => n + r.sales, 0), total_profit: mapped.reduce((n, r) => n + r.profit, 0), row_count: count ?? mapped.length, products: [...grouped.values()].sort((x, y) => y.sales - x.sales), comparison: { label, current: a.sales, previous: b.sales, delta, percent: b.sales ? delta / b.sales * 100 : null }, source_complete: (count ?? rows.length) <= rows.length }, 200, origin);
