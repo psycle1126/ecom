@@ -11,7 +11,7 @@ export async function GET(){
       (SELECT COUNT(*)::int FROM orders WHERE order_status NOT IN ('DELIVERED','CANCELLED')) AS open_orders,
       (SELECT COUNT(*)::int FROM channel_products WHERE product_id IS NULL) AS unmapped_products,
       (SELECT COUNT(*)::int FROM products WHERE COALESCE(active,1)<>0 AND NULLIF(TRIM(image_url),'') IS NULL) AS missing_images,
-      (SELECT COUNT(*)::int FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)') AND unit_cost IS NULL) AS unknown_cost_rows`;
+      (SELECT COUNT(*)::int FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)') AND unit_cost IS NULL) AS unknown_cost_rows`;
     const r=rows[0],checkedAt=new Date().toISOString();
     const checks=[
       {role:'샤론(CS/발주)',status:'연결 전',summary:'이 플랫폼 전용 CS 채널은 연결 전입니다. 기존 고객센터의 상담 건수는 이 화면에 표시하지 않습니다.'},
