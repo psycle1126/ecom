@@ -2,10 +2,11 @@ html:has(.admin-shell),
 body:has(.admin-shell){height:100%;overflow:hidden}
 
 .admin-shell{
-  width:min(900px,100vw);
+  width:100%;
+  max-width:none;
   height:100dvh;
   min-height:0;
-  margin:0 auto;
+  margin:0;
   overflow:hidden;
   grid-template-columns:220px minmax(0,1fr);
 }
