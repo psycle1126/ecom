@@ -1,22 +1,14 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 
 type Item={title:string;url:string};
 type Data={news:Item[];trends:Item[];finance:Item[];weather:{temperature:number;condition:string;location:string}|null;updatedAt:string;sources:Record<string,string>};
 const initial:Data={news:[],trends:[],finance:[],weather:null,updatedAt:'',sources:{}};
 
 function MovingItems({items}:{items:Item[]}){
-  const first=useRef<HTMLSpanElement>(null);
-  const [duration,setDuration]=useState(35);
-  useEffect(()=>{
-    const node=first.current;if(!node)return;
-    const update=()=>setDuration(Math.max(12,node.getBoundingClientRect().width/42));
-    update();const observer=new ResizeObserver(update);observer.observe(node);
-    return ()=>observer.disconnect();
-  },[items]);
   const render=(duplicate:boolean)=>items.map((item,i)=><a href={item.url} target="_blank" rel="noopener noreferrer" key={`${duplicate?'copy':'item'}-${i}-${item.title}`} tabIndex={duplicate?-1:undefined}><b>{i+1}</b> {item.title}</a>);
-  return <div className="ticker-track" style={{animationDuration:`${duration}s`}}><span className="ticker-items" ref={first}>{render(false)}</span><span className="ticker-items" aria-hidden="true">{render(true)}</span></div>;
+  return <div className="ticker-track"><span className="ticker-items">{render(false)}</span><span className="ticker-items" aria-hidden="true">{render(true)}</span></div>;
 }
 
 export default function Ticker(){
