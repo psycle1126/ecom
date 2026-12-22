@@ -27,13 +27,13 @@ async function perform(role:Employee,message:string){
       COALESCE(SUM(supply_amount) FILTER (WHERE sale_date>=${month}),0) AS month,
       COALESCE(SUM(profit) FILTER (WHERE sale_date>=${month}),0) AS profit,
       COUNT(*) FILTER (WHERE sale_date>=${month} AND unit_cost IS NULL)::int AS unknown
-      FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)')`;
+      FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)')`;
     const r=rows[0];
     return `ERP 판매자료 점검 완료: 오늘 공급가액 ${number(r.today)}원, 이번 달 ${number(r.month)}원, 원가가 확인된 행의 이익금 ${number(r.profit)}원입니다. 이번 달 원가 미확인 ${number(r.unknown)}건은 이익 계산에서 제외했습니다. 요청 “${message}”에 필요한 추가 분석은 상품코드·기간을 지정해 주세요.`;
   }
   if(role==='마크(마케팅)'){
     const rows=await sql`SELECT product_name,SUM(quantity) AS quantity,SUM(supply_amount) AS supply
-      FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)') AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)'
+      FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)') AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)'
       GROUP BY product_name ORDER BY quantity DESC LIMIT 3`;
     const top=rows.map((r,i)=>`${i+1}위 ${r.product_name} ${number(r.quantity)}개`).join(' · ');
     return `이번 달 판매량 상위 상품 점검 완료: ${top||'판매자료 없음'}. “${message}”의 기획안은 이 상품의 고객 용도·검색어·혜택 문구부터 검토해 주세요. 실시간 광고 순위는 검색 채널 연결 전이므로 확인된 순위로 제시하지 않습니다.`;
@@ -41,7 +41,7 @@ async function perform(role:Employee,message:string){
   if(role==='Rachel(디자인)'){
     const rows=await sql`SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE NULLIF(TRIM(image_url),'') IS NULL)::int AS missing FROM products WHERE COALESCE(active,1)<>0`;
     const samples=await sql`SELECT name,sku FROM products WHERE COALESCE(active,1)<>0 AND NULLIF(TRIM(image_url),'') IS NULL ORDER BY id DESC LIMIT 3`;
-    const popular=await sql`SELECT TRIM(product_name) AS name,SUM(quantity) AS quantity FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)') AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)' GROUP BY 1 ORDER BY quantity DESC LIMIT 3`;
+    const popular=await sql`SELECT TRIM(product_name) AS name,SUM(quantity) AS quantity FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)') AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)' GROUP BY 1 ORDER BY quantity DESC LIMIT 3`;
     const trends=popular.map((r,i)=>`${i+1}위 ${r.name} ${number(r.quantity)}개`).join(' · ');
     return `디자인·상품 개선 통합 점검: 운영상품 ${number(rows[0].total)}개 중 대표 이미지 미등록 ${number(rows[0].missing)}개입니다.${samples.length?' 우선 이미지 점검: '+samples.map(r=>`${r.name}(${r.sku})`).join(' · ')+'.':''} 이번 달 판매 상위 상품은 ${trends||'자료 없음'}입니다. MARK와 함께 상위 상품의 B2B 기획전·브랜드 홍보 디자인 후보로 검토합니다. 시안 제작에는 원본 이미지와 수정할 상품코드가 필요합니다. 요청 “${message}”.`;
   }
