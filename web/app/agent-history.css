@@ -12,14 +12,14 @@
 .agent-history-compose{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding-top:12px;border-top:1px solid var(--line)}.agent-history-compose label{grid-column:1/-1;font-size:12px;font-weight:800}.agent-history-compose textarea{width:100%;min-width:0;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}.agent-history-compose .workflow-message{grid-column:1/-1;margin:0}
 @media(max-width:600px){.agent-history-dialog{height:90vh}.agent-chat-entry{max-width:96%}.agent-history-compose{grid-template-columns:1fr}.agent-history-compose button{width:100%}}
 .admin-shell{overflow:visible}
-.right-quick-dock{position:fixed;z-index:2147483000;top:150px;right:max(12px,calc((100vw - 900px)/2 - 58px));display:grid;gap:9px}
+.right-quick-dock{position:fixed;z-index:2147483000;top:150px;right:16px;display:grid;gap:9px}
 .quick-dock-button{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 5px 18px #0b17252b;text-decoration:none;cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease}
 .quick-dock-button>span{font-size:21px;font-weight:900;line-height:1;color:var(--accent)}
 .quick-dock-button .quick-z-mark{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#273f88;color:#fff;font-size:15px}
 .quick-dock-button small{position:absolute;right:calc(100% + 9px);top:50%;transform:translate(4px,-50%);padding:6px 8px;border-radius:7px;background:#172638;color:white;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
 .quick-dock-button:hover,.quick-dock-button:focus-visible,.quick-dock-button.active{transform:translateX(-2px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
 .quick-dock-button:hover small,.quick-dock-button:focus-visible small{opacity:1;transform:translate(0,-50%)}
-.agent-rooms-panel{position:fixed;z-index:2147482990;top:150px;right:max(66px,calc((100vw - 900px)/2 - 8px));bottom:20px;width:min(390px,calc(100vw - 92px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 20px 65px #07152355}
+.agent-rooms-panel{position:fixed;z-index:2147482990;top:150px;right:72px;bottom:20px;width:min(390px,calc(100vw - 92px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 20px 65px #07152355}
 .agent-rooms-panel>header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
 .agent-rooms-panel>header h2{margin:4px 0 0;font-size:18px}.agent-rooms-panel>header>button{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:24px;cursor:pointer}
 .agent-room-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:9px;border-bottom:1px solid var(--line)}
