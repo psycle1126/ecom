@@ -54,3 +54,11 @@
 .admin-shell .sales-chart-card .sales-chart-bars{overflow-x:hidden;scrollbar-width:none}
 .admin-shell .sales-chart-card .sales-chart-bars::-webkit-scrollbar{display:none;width:0;height:0}
 .admin-shell .sales-chart-card .sales-bar-cell{min-width:0;flex:1 1 0}
+
+/* Chart fix: the SVG line is an overlay, never a flex child that steals bar width. */
+.admin-shell .sales-chart-card .sales-chart-bars{position:relative;display:flex;align-items:stretch;height:250px;min-height:250px;gap:8px;padding:8px 4px 0;overflow:hidden;border-bottom:1px solid var(--line)}
+.admin-shell .sales-chart-card .sales-bar-cell{position:relative;z-index:1;display:flex;flex:1 1 0;width:0;min-width:0;height:100%;align-self:stretch;flex-direction:column;align-items:center;gap:6px}
+.admin-shell .sales-chart-card .sales-bar-track{display:flex;flex:1 1 auto;width:100%;height:auto;min-height:0;align-items:flex-end;justify-content:center}
+.admin-shell .sales-chart-card .sales-bar-cell>small{display:block;flex:0 0 18px;width:100%;height:18px;line-height:18px;overflow:hidden;text-align:center;text-overflow:clip;white-space:nowrap;font-size:10px}
+.admin-shell .sales-chart-card .sales-record-line{position:absolute;z-index:3;top:8px;right:4px;bottom:26px;left:4px;width:calc(100% - 8px);height:calc(100% - 34px);overflow:visible;pointer-events:none}
+.admin-shell .sales-chart-card .sales-record-line polyline{fill:none;stroke:#ef5960;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
