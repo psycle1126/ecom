@@ -96,3 +96,8 @@ body:has(.admin-shell){height:100%;overflow:hidden}
 .admin-shell .sales-reference-card h2,.admin-shell .sales-reference-card p{margin:0}
 .admin-shell .sales-reference-card small{color:var(--muted)}
 @media(max-width:1050px){.admin-shell .sales-source-pair{grid-template-columns:1fr}}
+
+/* Ticker has no visible or interactive horizontal scrollbar */
+.admin-shell .ticker-bar,.admin-shell .ticker-group,.admin-shell .ticker-window,.admin-shell .ticker-track,.admin-shell .ticker-items{overflow:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+.admin-shell .ticker-bar::-webkit-scrollbar,.admin-shell .ticker-group::-webkit-scrollbar,.admin-shell .ticker-window::-webkit-scrollbar,.admin-shell .ticker-track::-webkit-scrollbar,.admin-shell .ticker-items::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(prefers-reduced-motion:reduce){.admin-shell .ticker-track{animation:none!important;max-width:none!important;overflow:hidden!important}}
