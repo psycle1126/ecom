@@ -8,7 +8,7 @@ const initial:Data={news:[],trends:[],finance:[],weather:null,updatedAt:'',sourc
 
 function MovingItems({items}:{items:Item[]}){
   const first=useRef<HTMLSpanElement|null>(null);const [duration,setDuration]=useState(30);
-  useLayoutEffect(()=>{const node=first.current;if(!node)return;const measure=()=>setDuration(Math.max(18,(node.getBoundingClientRect().width+30)/26));measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect()},[items]);
+  useLayoutEffect(()=>{const node=first.current;if(!node)return;const measure=()=>setDuration(Math.max(18,(node.getBoundingClientRect().width+30)/18));measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect()},[items]);
   const render=(duplicate:boolean)=>items.map((item,i)=><a href={item.url} target="_blank" rel="noopener noreferrer" key={`${duplicate?'copy':'item'}-${i}-${item.title}`} tabIndex={duplicate?-1:undefined}><b>{i+1}</b> {item.title}</a>);
   return <div className="ticker-track" style={{animationDuration:`${duration}s`}}><span ref={first} className="ticker-items">{render(false)}</span><span className="ticker-items" aria-hidden="true">{render(true)}</span></div>;
 }
