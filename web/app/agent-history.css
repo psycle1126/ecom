@@ -57,7 +57,7 @@
 .agent-room-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .agent-room-tabs button{display:grid;grid-template-columns:24px minmax(0,1fr) 18px;align-items:center;gap:3px;text-align:left;font-size:10px}
 .agent-room-tabs button>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.agent-room-avatar{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,var(--surface));color:var(--ink);font-size:11px;font-weight:900}
+.agent-room-avatar{display:block;flex:none;width:25px;height:27px;border-radius:6px;background-size:400% 100%;background-repeat:no-repeat;font-size:0}
 .agent-room-tabs button b{min-width:16px;height:16px}
 .agent-room-compose{flex:none;overflow:visible;border-top:1px solid var(--line);background:var(--surface)}
 .agent-room-compose .button-primary{border:0}
