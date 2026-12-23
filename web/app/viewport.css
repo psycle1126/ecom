@@ -101,3 +101,9 @@ body:has(.admin-shell){height:100%;overflow:hidden}
 .admin-shell .ticker-bar,.admin-shell .ticker-group,.admin-shell .ticker-window,.admin-shell .ticker-track,.admin-shell .ticker-items{overflow:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 .admin-shell .ticker-bar::-webkit-scrollbar,.admin-shell .ticker-group::-webkit-scrollbar,.admin-shell .ticker-window::-webkit-scrollbar,.admin-shell .ticker-track::-webkit-scrollbar,.admin-shell .ticker-items::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 @media(prefers-reduced-motion:reduce){.admin-shell .ticker-track{animation:none!important;max-width:none!important;overflow:hidden!important}}
+
+/* Keep the ticker moving while clipping overflow: no scrollbar, including reduced-motion systems. */
+@media(prefers-reduced-motion:reduce){
+ .admin-shell .ticker-track{animation:headline-scroll 18s linear infinite!important;animation-play-state:running!important;max-width:none!important;overflow:hidden!important;width:max-content!important}
+ .admin-shell .ticker-window,.admin-shell .ticker-items{overflow:hidden!important}
+}
