@@ -19,17 +19,26 @@ const MailDesk=dynamic(()=>import('./mail-desk'),{loading:pending});
 type Page = 'home'|'products'|'orders'|'cs'|'sales'|'work'|'research'|'channels'|'settings';
 const navigation:{key:Page;icon:string;name:string}[]=[
   {key:'home',icon:'▦',name:'운영 현황'},{key:'products',icon:'◈',name:'상품 관리'},
-  {key:'orders',icon:'▤',name:'주문 · 발주'},{key:'cs',icon:'◎',name:'CS · 챗봇'},
+  {key:'orders',icon:'▤',name:'주문 · 발주'},{key:'cs',icon:'◎',name:'CS 관리'},
   {key:'research',icon:'⌕',name:'시장 조사'},{key:'sales',icon:'▥',name:'매출 분석'},
   {key:'work',icon:'▣',name:'AI 업무진행'},{key:'channels',icon:'◇',name:'채널 연결'},
   {key:'settings',icon:'⚙',name:'설정'},
 ];
 const submenus:Partial<Record<Page,string[]>>={
   products:['운영상품','쇼핑몰 상품관리','쇼핑몰 상품등록','상품 변경이력'],
-  orders:['주문서 수집','주문서 매핑','주문서 확인','송장입력','송장전송','운송장 확인'],
-  cs:['문의 수집','문의 답변','클레임 관리','챗봇 상담'],
-  sales:['매입 정산','매출 정산 대조','차이 내역'],
+  orders:['주문서 수집','주문서 확인'],
+  cs:['문의 수집','문의 답변','클레임 관리'],
+  sales:['매출 분석','검색어 매출통계','유입분석','순위분석','페이지뷰 분석','연령별주문통계','요일및시간별 분석'],
   channels:['국내 쇼핑몰','해외 쇼핑몰','사방넷 API'],
+};
+const salesReportLinks:Record<string,{url:string;note:string}>={
+  '매출 분석':{url:'http://gdadmin.zaps1191.godomall.com/statistics/analytics_main.php',note:'고도몰 통계 분석 화면'},
+  '검색어 매출통계':{url:'http://gdadmin.zaps1191.godomall.com/statistics/sales_day.php',note:'검색어별 매출 통계'},
+  '유입분석':{url:'http://gdadmin.zaps1191.godomall.com/statistics/inflowDetail.php',note:'유입 경로 분석'},
+  '순위분석':{url:'http://gdadmin.zaps1191.godomall.com/statistics/goods_search_word_rank.php',note:'상품 검색어 순위 분석'},
+  '페이지뷰 분석':{url:'http://gdadmin.zaps1191.godomall.com/statistics/goods_page_view.php',note:'상품 페이지뷰 분석'},
+  '연령별주문통계':{url:'http://gdadmin.zaps1191.godomall.com/statistics/order_age_day.php',note:'연령대별 주문 통계'},
+  '요일및시간별 분석':{url:'https://zapsone.cafe24.com/disp/admin/shop1/report/MemberTimeList',note:'요일·시간대별 방문 분석'},
 };
 const channels=[
   {name:'네이버 스마트스토어',mark:'N',color:'#03c75a',url:'https://apicenter.commerce.naver.com/',scope:'상품 · 주문 · 배송 · 문의'},
@@ -126,7 +135,7 @@ export default function Admin({connectedChannels=[]}:{connectedChannels?:string[
       {page==='products'&&(!subpage||subpage==='운영상품'?<ProductList/>:subpage==='쇼핑몰 상품관리'?<ChannelProductManager/>:<ProductWorkflows view={subpage}/>)}
       {page==='orders'&&<OrdersConsole view={subpage||'주문서 수집'}/>}
       {page==='research'&&<MarketResearch/>}
-      {page==='sales'&&<><SalesReportActions/><div className="notice"><strong>중소기업 ERP 기본판매현황</strong><span>영업2부 · 이커머스팀의 출고일자 기준 자료를 사용합니다. 모든 매출 금액은 부가세를 제외한 공급가액입니다.</span></div><div className="dash-grid sales-analysis-grid"><SalesWidgets/></div></>}
+      {page==='sales'&&(subpage&&subpage!=='매출 분석'?<section className="dash-card sales-reference-card"><span className="eyebrow">CHANNEL REPORT</span><h2>{subpage}</h2><p>{salesReportLinks[subpage]?.note||'쇼핑몰 관리자 통계 자료'}. 연결된 관리자 계정으로 열어 실제 보고서를 확인하세요.</p><a className="button-primary" href={salesReportLinks[subpage]?.url||'#'} target="_blank" rel="noopener noreferrer">관리자 보고서 열기 ↗</a><small>이 보고서는 쇼핑몰 관리자 권한이 필요하며, 플랫폼 내부 ERP 원장과는 별도 화면입니다.</small></section>:<><SalesReportActions/><div className="notice"><strong>중소기업 ERP 기본판매현황</strong><span>영업2부 · 이커머스팀의 출고일자 기준 자료를 사용합니다. 모든 매출 금액은 부가세를 제외한 공급가액입니다.</span></div><div className="dash-grid sales-analysis-grid"><SalesWidgets/></div></>)}
       {page==='channels'&&<><div className="notice"><strong>쇼핑몰 공식 API 연결 현황</strong><span>API 인증뿐 아니라 실제 상품 조회까지 성공한 채널을 연동중으로 표시합니다. 과거 수집본은 연결로 간주하지 않습니다.</span></div><div className="channel-grid">{channels.map(c=>{const connected=connectedChannels.includes(channelCodes[c.name]);return <article className="channel-card" key={c.name}><div className="card-top"><span className="channel-mark large" style={{background:c.color}}>{c.mark}</span><small className={`status channel-status ${connected?'connected':'disconnected'}`}><span aria-hidden="true">{connected?'●':'○'}</span> {connected?'연동중':'연결 전'}</small></div><h3>{c.name}</h3><p>{c.scope}</p><div className="card-foot"><a href={c.url} target="_blank" rel="noopener noreferrer">공식 연결 페이지 열기 ↗</a><small>{connected?'상품 조회 검증 완료':'API 조회 확인 필요'}</small></div></article>})}</div></>}
       {page==='work'&&<WorkBoard/>}
       {page==='cs'&&<><div className="notice"><strong>이 플랫폼의 CS 상담은 기존 잡스프로몰 고객센터와 분리됐습니다.</strong><span>기존 고객 대화·답변·알림은 이 화면에 표시되지 않습니다. 이 플랫폼 전용 상담 채널은 별도로 연결할 예정입니다.</span></div><div className="feature-grid"><div className="feature"><span>◎</span><h3>전용 상담원 대화함</h3><p>기존 고객센터와 분리된 새 상담 채널을 연결할 때 활성화됩니다.</p><b>연결 전</b></div><div className="feature"><span>✉</span><h3>쇼핑몰 문의함</h3><p>채널별 공식 문의 API 인증 후 수집과 답변 전송을 연결합니다.</p><b>연결 대기</b></div></div><MailDesk/></>}
