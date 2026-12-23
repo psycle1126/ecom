@@ -15,4 +15,3 @@
 .admin-shell .side-clock span{font-size:12px;line-height:1.25;white-space:nowrap}
 .admin-shell .side-weather{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-shell .side-weather>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media(prefers-reduced-motion:reduce){.admin-shell .ticker-track{animation-name:headline-scroll!important;animation-duration:var(--ticker-duration,30s)!important;animation-play-state:running!important;overflow:visible!important;max-width:none!important}}
