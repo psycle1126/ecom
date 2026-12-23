@@ -44,3 +44,5 @@
 .sales-recent-card .sales-widget-head h2,.sales-recent-card .sales-widget-head p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sales-source-row .sales-company-main small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:680px){.sales-summary-grid{grid-template-columns:1fr}.sales-summary-grid>article{grid-template-columns:minmax(0,1fr) auto}.sales-summary-grid>article>small{grid-column:1/-1}}
+
+.sales-reference-card{display:grid;gap:12px}.sales-reference-card>p{margin:0;color:var(--muted)}.sales-report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sales-report-fields>span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;color:var(--muted)}.sales-report-fields b{color:var(--ink);text-align:right}@media(max-width:600px){.sales-report-fields{grid-template-columns:1fr}}
