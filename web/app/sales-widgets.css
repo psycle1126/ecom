@@ -34,3 +34,13 @@
 .sales-source-row .sales-company-main small{color:var(--muted);font-size:10px}
 .sales-source-row>strong{text-align:right;font-size:13px;white-space:nowrap}
 @media(max-width:700px){.sales-source-row{grid-template-columns:30px minmax(0,1fr) minmax(82px,110px);gap:7px;padding:9px}.sales-source-row>strong{font-size:11px}}
+
+.sales-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.sales-summary-grid>article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:5px;min-width:0;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 6px 18px #102b3a0b}
+.sales-summary-grid>article>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:var(--muted)}
+.sales-summary-grid>article>strong{font-size:clamp(14px,1.3vw,20px);white-space:nowrap;text-align:right}
+.sales-summary-grid>article>small{grid-column:1/-1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+.sales-recent-card .sales-widget-head>div{min-width:0}
+.sales-recent-card .sales-widget-head h2,.sales-recent-card .sales-widget-head p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sales-source-row .sales-company-main small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:680px){.sales-summary-grid{grid-template-columns:1fr}.sales-summary-grid>article{grid-template-columns:minmax(0,1fr) auto}.sales-summary-grid>article>small{grid-column:1/-1}}
