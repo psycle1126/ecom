@@ -46,3 +46,11 @@
 @media(max-width:680px){.sales-summary-grid{grid-template-columns:1fr}.sales-summary-grid>article{grid-template-columns:minmax(0,1fr) auto}.sales-summary-grid>article>small{grid-column:1/-1}}
 
 .sales-reference-card{display:grid;gap:12px}.sales-reference-card>p{margin:0;color:var(--muted)}.sales-report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sales-report-fields>span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;color:var(--muted)}.sales-report-fields b{color:var(--ink);text-align:right}@media(max-width:600px){.sales-report-fields{grid-template-columns:1fr}}
+
+/* Keep the order/revenue chart full-width on both dashboard and sales pages. */
+.admin-shell .dash-grid.sales-analysis-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+.admin-shell .dash-grid>.sales-chart-card,.admin-shell .dash-grid.sales-analysis-grid>.sales-chart-card{grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:none!important}
+.admin-shell .sales-chart-card .sales-flow-panel,.admin-shell .sales-chart-card .sales-chart-bars{width:100%;min-width:0;max-width:none}
+.admin-shell .sales-chart-card .sales-chart-bars{overflow-x:hidden;scrollbar-width:none}
+.admin-shell .sales-chart-card .sales-chart-bars::-webkit-scrollbar{display:none;width:0;height:0}
+.admin-shell .sales-chart-card .sales-bar-cell{min-width:0;flex:1 1 0}
