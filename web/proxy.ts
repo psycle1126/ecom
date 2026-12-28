@@ -7,7 +7,9 @@ const bronzeRead = new Set(['/api/ops-summary', '/api/sales', '/api/products', '
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/$/, '') || '/';
   const safe = request.method === 'GET' || request.method === 'HEAD';
-  if (!safe && request.headers.get('origin') !== request.nextUrl.origin) {
+  const host = request.headers.get('host');
+  const origin = process.env.VERCEL === '1' && host ? 'https://' + host : request.nextUrl.origin;
+  if (!safe && request.headers.get('origin') !== origin) {
     return NextResponse.json({error: '허용되지 않은 요청입니다.'}, {status: 403});
   }
   if (open.has(path)) return NextResponse.next();
