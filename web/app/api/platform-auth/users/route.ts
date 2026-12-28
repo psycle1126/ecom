@@ -57,7 +57,7 @@ export async function PATCH(request: NextRequest) {
     `;
     if (previous?.role === 'BRONZE' && role === 'ADMIN' && !nextHash) return 'password-required';
     const [user] = await tx`
-      UPDATE private.platform_users SET active = ${active}, role = ${role}
+      UPDATE private.platform_users SET active = ${active}, role = ${role}, password_hash = COALESCE(${nextHash}, password_hash)
       WHERE username = ${username} AND role <> 'MASTER' RETURNING id
     `;
     if (!user) return false;
@@ -67,4 +67,3 @@ export async function PATCH(request: NextRequest) {
   if (changed === 'password-required') return error('관리자로 변경하려면 새 비밀번호를 12자 이상 입력해 주세요.', 400);
   return changed ? NextResponse.json({ok: true}) : error('직원 계정을 찾을 수 없습니다.', 404);
 }
-
