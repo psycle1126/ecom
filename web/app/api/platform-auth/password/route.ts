@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from 'next/server';
 import {db} from '../../../../lib/db';
-import {digest, getPlatformUser, passwordHash, sessionCookie, verifyPassword} from '../../../../lib/platform-auth';
+import {digest, getPlatformUser, minPasswordLength, passwordHash, sessionCookie, verifyPassword} from '../../../../lib/platform-auth';
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(sessionCookie)?.value;
@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const current = String(form?.get('current') ?? '');
   const next = String(form?.get('next') ?? '');
-  if (current.length > 128 || next.length < 12 || next.length > 128 || current === next) return response('/?password=error');
+  if (current.length > 128 || next.length < minPasswordLength(user.role) || next.length > 128 || current === next) return response('/?password=error');
   const changed = await db().begin(async tx => {
     const [record] = await tx`
       SELECT u.password_hash FROM private.platform_users u

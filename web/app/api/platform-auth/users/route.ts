@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from 'next/server';
 import {db} from '../../../../lib/db';
-import {getPlatformUser, passwordHash, sessionCookie, usernamePattern} from '../../../../lib/platform-auth';
+import {getPlatformUser, minPasswordLength, passwordHash, sessionCookie, usernamePattern} from '../../../../lib/platform-auth';
 
 const error = (message: string, status: number) => NextResponse.json({error: message}, {status});
 async function master(request: NextRequest) {
@@ -24,8 +24,8 @@ export async function POST(request: NextRequest) {
   const role = data?.role;
   if (!usernamePattern.test(username) || !name || name.length > 100 || email.length > 254 ||
       (email && !/^[^\s@]+@pharmcle\.com$/.test(email)) ||
-      password.length < 12 || password.length > 128 || !['ADMIN', 'BRONZE'].includes(role)) {
-    return error('아이디, 이름, 회사 이메일, 권한과 12자 이상 비밀번호를 확인해 주세요.', 400);
+      (role !== 'ADMIN' && role !== 'BRONZE') || password.length < minPasswordLength(role) || password.length > 128) {
+    return error('아이디, 이름, 회사 이메일, 권한과 역할별 최소 길이(브론즈 8자, 관리자 12자)의 비밀번호를 확인해 주세요.', 400);
   }
   const hash = await passwordHash(password);
   const created = await db().begin(async tx => {
@@ -48,7 +48,14 @@ export async function PATCH(request: NextRequest) {
   if (typeof username !== 'string' || !usernamePattern.test(username) || typeof active !== 'boolean' || !['ADMIN', 'BRONZE'].includes(role)) {
     return error('계정과 권한을 확인해 주세요.', 400);
   }
+  const newPassword = typeof data?.newPassword === 'string' ? data.newPassword : '';
+  const nextHash = role === 'ADMIN' && newPassword.length >= 12 && newPassword.length <= 128
+    ? await passwordHash(newPassword) : null;
   const changed = await db().begin(async tx => {
+    const [previous] = await tx`
+      SELECT role FROM private.platform_users WHERE username = ${username} AND role <> 'MASTER' FOR UPDATE
+    `;
+    if (previous?.role === 'BRONZE' && role === 'ADMIN' && !nextHash) return 'password-required';
     const [user] = await tx`
       UPDATE private.platform_users SET active = ${active}, role = ${role}
       WHERE username = ${username} AND role <> 'MASTER' RETURNING id
@@ -57,6 +64,7 @@ export async function PATCH(request: NextRequest) {
     await tx`DELETE FROM private.platform_sessions WHERE user_id = ${user.id}`;
     return true;
   });
+  if (changed === 'password-required') return error('관리자로 변경하려면 새 비밀번호를 12자 이상 입력해 주세요.', 400);
   return changed ? NextResponse.json({ok: true}) : error('직원 계정을 찾을 수 없습니다.', 404);
 }
 

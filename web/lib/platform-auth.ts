@@ -7,6 +7,7 @@ export const digest = (value: string) => createHash('sha256').update(value).dige
 export const usernamePattern = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 export const roles = ['MASTER', 'ADMIN', 'BRONZE'] as const;
 export type Role = typeof roles[number];
+export const minPasswordLength = (role: Role) => role === 'BRONZE' ? 8 : 12;
 
 function derive(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {

@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const username = String(form?.get('username') ?? '').trim().toLowerCase();
   const password = String(form?.get('password') ?? '');
-  if (!usernamePattern.test(username) || password.length < 12 || password.length > 128) return redirect('/login?error=1');
+  if (!usernamePattern.test(username) || password.length < 8 || password.length > 128) return redirect('/login?error=1');
 
   const sql = db();
   const token = randomBytes(32).toString('hex');

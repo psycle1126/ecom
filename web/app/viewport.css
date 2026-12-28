@@ -107,3 +107,37 @@ body:has(.admin-shell){height:100%;overflow:hidden}
  .admin-shell .ticker-track{animation:headline-scroll 18s linear infinite!important;animation-play-state:running!important;max-width:none!important;overflow:hidden!important;width:max-content!important}
  .admin-shell .ticker-window,.admin-shell .ticker-items{overflow:hidden!important}
 }
+
+.mobile-menu-toggle,.mobile-menu-close,.mobile-menu-backdrop{display:none}
+.staff-account-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;align-items:end}
+.staff-account-form label,.staff-account-list .staff-promote-field{display:grid;gap:5px;min-width:0}
+.staff-account-form :is(input,select),.staff-promote-field input{box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.staff-account-list{padding:0;list-style:none}
+.staff-account-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.staff-account-list li>span{flex:1 1 210px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .admin-shell{max-width:100%;overflow-x:clip}
+  .admin-shell .admin-main{min-width:0}
+  .admin-shell .admin-side{position:fixed;inset:0 auto 0 0;z-index:151;height:100dvh;width:min(290px,87vw);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;transform:translateX(-102%)}
+  .admin-shell .admin-side.mobile-open{visibility:visible;transform:none}
+  .mobile-menu-backdrop{display:block;position:fixed;inset:0;z-index:150;border:0;background:#0b141b91}
+  .mobile-menu-close,.mobile-menu-toggle{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:750}
+  .mobile-menu-close{align-self:flex-end;margin-bottom:6px}
+  .admin-shell:has(.admin-side.mobile-open) :is(.right-quick-dock,.agent-rooms-panel){display:none}
+  .admin-shell .admin-side .nav-item,.admin-shell .admin-side .submenu button{min-height:44px}
+  .admin-shell .topbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px 12px;min-height:0}
+  .admin-shell .topbar-title{min-width:0}
+  .admin-shell .topbar-title>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admin-shell .topbar-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0}
+  .admin-shell .topbar-actions details{position:relative}
+  .admin-shell .topbar-actions details[open] form{position:absolute;top:calc(100% + 5px);left:0;z-index:60;width:min(290px,calc(100vw - 24px));display:grid;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+  .admin-shell .topbar-actions details form label,.admin-shell .topbar-actions details form input{display:block;width:100%;min-width:0;box-sizing:border-box}
+  .admin-shell .page-body{padding:16px 12px max(72px,env(safe-area-inset-bottom))}
+  .admin-shell :is(.channel-grid,.flow-grid,.team-grid,.dash-grid,.sales-source-pair,.sales-analysis-grid){grid-template-columns:minmax(0,1fr)}
+  .admin-shell :is(.dash-grid,.channel-grid,.flow-grid,.team-grid)>*{grid-column:auto;min-width:0;max-width:100%}
+  .admin-shell :is(.sales-detail-table,.product-table,.order-table){max-width:100%;overflow-x:auto}
+  .staff-account-form{grid-template-columns:minmax(0,1fr)}
+  .staff-account-panel :is(input,select),.admin-shell .topbar-actions details input{font-size:16px}
+  .staff-account-panel button{min-height:44px}
+  .staff-account-list li>span{flex-basis:100%}
+}
