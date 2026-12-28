@@ -158,7 +158,7 @@ def zapspro_staff_inbox(topic_filter: str = '', theme: str = 'light', show_setti
           const trendSource=opsTrendRange==='today'?todayRows:opsTrendRange==='7d'?weekRows:opsTrendRange==='month'?monthRows:opsTrendRange==='prevmonth'?prevRows:historyRows;
           opsChart(scroll,opsRowsForRange(trendSource,opsTrendRange==='year'?'year':opsTrendRange));
           choices(scroll,[['month','이번 달 순위'],['7d','최근 7일 순위'],['year','올해 순위']],opsRankRange,v=>{opsRankRange=v;opsCompanyPage=1;opsProductPage=1;render()});
-          const rankSource=opsRankRange==='month'?monthRows:opsRankRange==='7d'?weekRows:historyRows;
+          const rankSource=opsRankRange==='month'?monthRows:opsRankRange==='7d'?weekRows:opsRowsForRange(historyRows,'year');
           opsRanking(scroll,'업체별 판매순위 · 1~5위',opsRankRows(rankSource,'customer'),opsCompanyPage,v=>opsCompanyPage=v,true);
           opsRanking(scroll,'상품별 판매순위 · 1~5위',opsRankRows(rankSource,'product_name'),opsProductPage,v=>opsProductPage=v,false)
         }catch(e){scroll.append(text('div','잡스프로현황 데이터를 불러오지 못했습니다. '+e.message,'empty'))}
