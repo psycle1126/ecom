@@ -13,7 +13,9 @@ export default function PlatformUsers() {
   async function load() {
     const response = await fetch(endpoint, {cache: 'no-store'});
     if (!response.ok) throw new Error('계정 목록을 불러올 수 없습니다.');
-    setUsers((await response.json()).users);
+    const data = await response.json().catch(() => null);
+    if (!Array.isArray(data?.users)) throw new Error('계정 목록 응답을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+    setUsers(data.users);
   }
 
   useEffect(() => {void load().catch(error => setMessage(error.message));}, []);
@@ -23,7 +25,8 @@ export default function PlatformUsers() {
     setMessage('');
     try {
       const response = await fetch(endpoint, {method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)});
-      if (!response.ok) throw new Error((await response.json()).error || '저장 실패');
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) throw new Error(result?.error || '계정 변경 결과를 확인할 수 없습니다. 새로고침해 계정 상태를 확인해 주세요.');
       form?.reset();
       await load();
       setMessage('저장했습니다.');
