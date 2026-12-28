@@ -1,3 +1,6 @@
+import {cookies} from 'next/headers';
+import {redirect} from 'next/navigation';
+import {getPlatformUser, sessionCookie} from '../lib/platform-auth';
 import Admin from './admin';
 import {db} from '../lib/db';
 import {unstable_cache} from 'next/cache';
@@ -9,12 +12,14 @@ const getConnectedChannels=unstable_cache(async()=>{
   return rows.map(row=>String(row.channel));
 },['verified-channel-status'],{revalidate:300});
 
-export default async function Home() {
+export default async function Home({searchParams}:{searchParams:Promise<{password?:string}>}) {
+  const user = await getPlatformUser((await cookies()).get(sessionCookie)?.value);
+  if (!user) redirect('/login');
   let connectedChannels:string[]=[];
   try{
     connectedChannels=await getConnectedChannels();
   }catch(error){
     console.error('channel verification read failed',error);
   }
-  return <Admin connectedChannels={connectedChannels}/>;
+  return <Admin connectedChannels={connectedChannels} user={user} passwordError={(await searchParams).password === 'error'}/>;
 }

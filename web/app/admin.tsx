@@ -1,6 +1,8 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import PlatformUsers from './platform-users';
+import type {Role} from '../lib/platform-auth';
 import dynamic from 'next/dynamic';
 import Ticker,{ClockWeather} from './ticker';
 const pending=()=> <div className="sales-widget-empty" role="status">화면을 불러오는 중입니다.</div>;
@@ -99,8 +101,10 @@ const flows:Record<Page,{subtitle:string;steps:string[]}>= {
   settings:{subtitle:'관리자 권한, API 비밀키, 작업 이력을 관리합니다.',steps:['관리자 로그인과 역할 권한','채널 API 키 관리','자동 작업 일정','감사 기록']},
 };
 
-export default function Admin({connectedChannels=[]}:{connectedChannels?:string[]}){
-  const [page,setPage]=useState<Page>('home');
+export default function Admin({connectedChannels=[],user,passwordError}:{connectedChannels?:string[];passwordError:boolean;user:{name:string;email:string;role:Role}}){
+  const [page,setCurrentPage]=useState<Page>('home');
+  const canVisit=(key:Page)=>user.role!=='BRONZE'||['home','products','orders','research'].includes(key);
+  const setPage=(key:Page)=>{if(canVisit(key))setCurrentPage(key)};
   const [theme,setTheme]=useState<'light'|'dark'>('light');
   const [expanded,setExpanded]=useState<Page|null>(null);
   const [subpage,setSubpage]=useState('');
@@ -122,12 +126,13 @@ export default function Admin({connectedChannels=[]}:{connectedChannels?:string[
       <button className="brand brand-home" aria-label="메인 페이지로 이동" onClick={()=>choosePage('home')}><img className="brand-color-image" src="/pharmcle_logo_day.svg" alt="PHARMCLE 로고"/><img className="brand-white-image" src="/pharmcle_logo_night.svg" alt="PHARMCLE 흰색 로고"/></button>
       <ClockWeather/>
       <div className="nav-caption">WORKSPACE</div>
-      <nav aria-label="관리 메뉴">{navigation.map(n=><div className="nav-group" key={n.key}><button className={page===n.key?'nav-item selected':'nav-item'} onClick={()=>choosePage(n.key)} aria-expanded={Boolean(submenus[n.key])?expanded===n.key:undefined}><span>{n.icon}</span>{n.name}{submenus[n.key]?<i className="nav-chevron">⌄</i>:null}</button>{expanded===n.key&&submenus[n.key]&&<div className="submenu">{submenus[n.key]?.map(item=><button key={item} className={subpage===item?'active':''} onClick={()=>{setPage(n.key);setSubpage(item)}}>{item}</button>)}</div>}</div>)}</nav>
+      <nav aria-label="관리 메뉴">{navigation.filter(n=>canVisit(n.key)).map(n=><div className="nav-group" key={n.key}><button className={page===n.key?'nav-item selected':'nav-item'} onClick={()=>choosePage(n.key)} aria-expanded={Boolean(submenus[n.key])?expanded===n.key:undefined}><span>{n.icon}</span>{n.name}{submenus[n.key]?<i className="nav-chevron">⌄</i>:null}</button>{expanded===n.key&&submenus[n.key]&&<div className="submenu">{submenus[n.key]?.map(item=><button key={item} className={subpage===item?'active':''} onClick={()=>{setPage(n.key);setSubpage(item)}}>{item}</button>)}</div>}</div>)}</nav>
       <div className="side-bottom"><div className="usage-title">CODEX 사용 한도</div><div className="usage-pair"><div><span className="usage-ring" aria-label="5시간 남은 용량">{usage?.five_hour_remaining??'—'}%</span><span><b>5시간</b><strong>{usage?.five_hour_remaining??'—'}%</strong></span></div><div><span className="usage-ring" aria-label="주간 남은 용량">{usage?.weekly_remaining??'—'}%</span><span><b>주간</b><strong>{usage?.weekly_remaining??'—'}%</strong></span></div></div><small>{usage?`남은 용량 · ${new Date(usage.checked_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} 확인`:'남은 용량 · 계정 연동 전'}</small><div className="connection-note"><i/> 연결 설정 대기<strong>쇼핑몰 공식 API 인증 필요</strong></div><small>© PHARMCLE · 관리자 화면</small></div>
     </aside>
-    <main className="admin-main"><div className="sticky-head"><header className="topbar"><div className="topbar-title"><div>팜클 <span>/</span> {current.name}{subpage&&<><span>/</span> {subpage}</>}</div><small>관리자 · pjw2@pharmcle.com</small></div><div className="topbar-actions"><button className="avatar" onClick={()=>choosePage('settings')} aria-label="설정 열기">P</button><div className="theme-switch" role="group" aria-label="화면 모드"><button className={theme==='light'?'active':''} onClick={()=>chooseTheme('light')} aria-pressed={theme==='light'}>☀ 일반모드</button><button className={theme==='dark'?'active':''} onClick={()=>chooseTheme('dark')} aria-pressed={theme==='dark'}>☾ 야간모드</button></div><button className="topbar-refresh" onClick={()=>window.location.reload()} aria-label="플랫폼 새로고침" title="플랫폼 새로고침">↻</button></div></header><Ticker/></div>
-      <div className="page-body"><div className="page-head"><div><span className="eyebrow">PHARMCLE WORKSPACE</span><h1>{subpage||current.name}</h1><p>{flows[page].subtitle}</p></div></div>
-      <AgentWork showDashboard={page==='work'} theme={theme}/>
+    <main className="admin-main"><div className="sticky-head"><header className="topbar"><div className="topbar-title"><div>팜클 <span>/</span> {current.name}{subpage&&<><span>/</span> {subpage}</>}</div><small>{user.name} · {user.role === 'MASTER' ? '마스터' : user.role === 'ADMIN' ? '관리자' : '브론즈'}</small></div><div className="topbar-actions"><details><summary>비밀번호 변경</summary><form action="/api/platform-auth/password" method="post"><label>현재 비밀번호 <input name="current" type="password" autoComplete="current-password" required maxLength={128}/></label><label>새 비밀번호 <input name="next" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label><button className="button-outline">변경</button></form></details><form action="/api/platform-auth/logout" method="post"><button className="button-outline">로그아웃</button></form><div className="theme-switch" role="group" aria-label="화면 모드"><button className={theme==='light'?'active':''} onClick={()=>chooseTheme('light')} aria-pressed={theme==='light'}>☀ 일반모드</button><button className={theme==='dark'?'active':''} onClick={()=>chooseTheme('dark')} aria-pressed={theme==='dark'}>☾ 야간모드</button></div><button className="topbar-refresh" onClick={()=>window.location.reload()} aria-label="플랫폼 새로고침" title="플랫폼 새로고침">↻</button></div></header><Ticker/></div>
+      <div className="page-body">{passwordError && <p role="alert">현재 비밀번호 또는 새 비밀번호를 확인해 주세요.</p>}<div className="page-head"><div><span className="eyebrow">PHARMCLE WORKSPACE</span><h1>{subpage||current.name}</h1><p>{flows[page].subtitle}</p></div></div>
+      {user.role!=='BRONZE' && <AgentWork showDashboard={page==='work'} theme={theme}/>}
+      {page==='settings' && user.role==='MASTER' && <PlatformUsers/>}
       {page==='home'&&<Dashboard onPage={setPage} />}
       {page==='products'&&(!subpage||subpage==='운영상품'?<ProductList/>:subpage==='쇼핑몰 상품관리'?<ChannelProductManager/>:<ProductWorkflows view={subpage}/>)}
       {page==='orders'&&<OrdersConsole view="주문서 확인" onCS={()=>{setPage('cs');setSubpage('')}}/>}

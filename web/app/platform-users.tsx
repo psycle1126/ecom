@@ -1,0 +1,67 @@
+'use client';
+
+import {useEffect, useState, type FormEvent} from 'react';
+
+type User = {username: string; name: string; email: string; role: string; active: boolean};
+const endpoint = '/api/platform-auth/users';
+
+export default function PlatformUsers() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const response = await fetch(endpoint, {cache: 'no-store'});
+    if (!response.ok) throw new Error('계정 목록을 불러올 수 없습니다.');
+    setUsers((await response.json()).users);
+  }
+
+  useEffect(() => {void load().catch(error => setMessage(error.message));}, []);
+
+  async function save(method: string, data: Record<string, unknown>, form?: HTMLFormElement) {
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await fetch(endpoint, {method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)});
+      if (!response.ok) throw new Error((await response.json()).error || '저장 실패');
+      form?.reset();
+      await load();
+      setMessage('저장했습니다.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '저장하지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void save('POST', Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget);
+  }
+
+  return <section className="panel">
+    <h2>사용자 계정 및 권한</h2>
+    <form onSubmit={add} style={{display:'flex', flexWrap:'wrap', alignItems:'end', gap:12}}>
+      <label>아이디 <input name="username" required minLength={3} maxLength={64}/></label>
+      <label>이름 <input name="name" required maxLength={100}/></label>
+      <label>회사 이메일 <input name="email" type="email" placeholder="이름@pharmcle.com"/></label>
+      <label>비밀번호 <input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password"/></label>
+      <label>등급 <select name="role"><option value="BRONZE">브론즈 · 읽기</option><option value="ADMIN">관리자 · 편집</option></select></label>
+      <button className="button-primary" disabled={busy}>계정 추가</button>
+    </form>
+    {message && <p role="status">{message}</p>}
+    <ul>{users.map(user => <li key={user.username} style={{display:'flex', gap:12, alignItems:'center', marginBlock:10}}>
+      <span>{user.name} · {user.username} {user.email && '· ' + user.email}</span>
+      {user.role === 'MASTER' ? <strong>마스터</strong> : <>
+        <select aria-label={user.username + ' 권한'} disabled={busy} value={user.role}
+          onChange={event => void save('PATCH', {...user, role:event.target.value})}>
+          <option value="BRONZE">브론즈</option><option value="ADMIN">관리자</option>
+        </select>
+        <button className="button-outline" disabled={busy} onClick={() => void save('PATCH', {...user, active:!user.active})}>
+          {user.active ? '접근 차단' : '접근 허용'}
+        </button>
+      </>}
+    </li>)}</ul>
+  </section>;
+}
+
