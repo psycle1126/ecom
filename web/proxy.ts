@@ -1,3 +1,4 @@
+import {requestOrigin} from './lib/request-origin';
 import {NextRequest, NextResponse} from 'next/server';
 import {getPlatformUser, sessionCookie} from './lib/platform-auth';
 
@@ -7,10 +8,7 @@ const bronzeRead = new Set(['/api/ops-summary', '/api/sales', '/api/products', '
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/$/, '') || '/';
   const safe = request.method === 'GET' || request.method === 'HEAD';
-  const host = request.headers.get('host');
-  const protocol = process.env.VERCEL === '1' ? 'https:' : request.nextUrl.protocol;
-  const origin = host ? protocol + '//' + host : request.nextUrl.origin;
-  if (!safe && request.headers.get('origin') !== origin) {
+  if (!safe && request.headers.get('origin') !== requestOrigin(request)) {
     return NextResponse.json({error: '허용되지 않은 요청입니다.'}, {status: 403});
   }
   if (open.has(path)) return NextResponse.next();

@@ -1,3 +1,4 @@
+import {requestOrigin} from '../../../lib/request-origin';
 import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
 
@@ -52,7 +53,7 @@ async function perform(role:Employee,message:string){
 
 export async function POST(request:NextRequest){
   const origin=request.headers.get('origin');
-  if(origin&&origin!==request.nextUrl.origin)return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
+  if(origin&&origin!==requestOrigin(request))return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
   let message='',requestedRole='';
   try{const body=await request.json();message=String(body.message||'').trim().slice(0,500);requestedRole=String(body.role||'')}catch{return NextResponse.json({error:'메시지를 읽을 수 없습니다.'},{status:400})}
   if(!message)return NextResponse.json({error:'업무 내용을 입력해 주세요.'},{status:400});

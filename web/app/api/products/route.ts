@@ -1,3 +1,4 @@
+import {requestOrigin} from '../../../lib/request-origin';
 import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
 
@@ -50,7 +51,7 @@ export async function GET(request:NextRequest){
 function text(value:unknown,max:number){return typeof value==='string'?value.trim().slice(0,max):''}
 function price(value:unknown){if(value===null||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:NaN}
 export async function POST(request:NextRequest){
-  const origin=request.headers.get('origin');if(origin&&origin!==request.nextUrl.origin)return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
+  const origin=request.headers.get('origin');if(origin&&origin!==requestOrigin(request))return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
   try{
     const body=await request.json();const sku=text(body.sku,80),name=text(body.name,250),brand=text(body.brand,100),category=text(body.category,200),image=text(body.image_url,2000),detail=text(body.detail_html,200000);
     const cost=price(body.cost_price),sale=price(body.sale_price);
@@ -61,7 +62,7 @@ export async function POST(request:NextRequest){
   }catch(error){console.error('product create failed',error);return NextResponse.json({error:'상품 등록에 실패했습니다. 상품코드 중복 여부를 확인해 주세요.'},{status:500})}
 }
 export async function PATCH(request:NextRequest){
-  const origin=request.headers.get('origin');if(origin&&origin!==request.nextUrl.origin)return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
+  const origin=request.headers.get('origin');if(origin&&origin!==requestOrigin(request))return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
   try{
     const body=await request.json();const id=Number(body.id),sku=text(body.sku,80),name=text(body.name,250),brand=text(body.brand,100),category=text(body.category,200),image=text(body.image_url,2000),detail=text(body.detail_html,200000);
     const cost=price(body.cost_price),sale=price(body.sale_price);
