@@ -141,3 +141,157 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .staff-account-panel button{min-height:44px}
   .staff-account-list li>span{flex-basis:100%}
 }
+
+.admin-shell .nav-item > .nav-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  display: block;
+  color: inherit;
+  background: none;
+  font: inherit;
+  border-radius: 0;
+  text-align: left;
+}
+@media (max-width: 760px) {
+  .admin-shell .admin-side {
+    padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .admin-shell .admin-side > * { flex-shrink: 0; }
+  .admin-shell .admin-side .nav-item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 8px 10px;
+    line-height: 1.35;
+  }
+  .admin-shell .nav-item > .nav-label,
+  .admin-shell .submenu button {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .admin-shell .nav-item > .nav-label {
+    width: auto;
+    height: auto;
+    background: none;
+    color: inherit;
+    font: inherit;
+    display: block;
+  }
+  .admin-shell .nav-item .nav-chevron { position: static; margin: 0; }
+  .admin-shell .page-head h1,
+  .admin-shell .page-head p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-shell :is(.product-list-panel,.product-workflows,.orders-console) { padding: 12px; }
+  .admin-shell :is(.product-list-panel,.product-workflows,.orders-console) .product-list-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-shell .product-list-head > *,
+  .admin-shell .workflow-list-head > * { min-width: 0; overflow-wrap: anywhere; }
+  .admin-shell :is(.product-cards,.workflow-list,.orders-card-grid,.product-edit-layout,.product-detail-layout,.product-edit-fields,.product-fields,.workflow-form) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .admin-shell .product-card { min-width: 0; min-height: auto; }
+  .admin-shell .product-card-main {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px;
+  }
+  .admin-shell .product-card .product-image { width: 64px; height: 64px; }
+  .admin-shell .product-card .product-edit-button {
+    position: static;
+    transform: none;
+    display: block;
+    margin: 0 10px 10px auto;
+    min-height: 40px;
+  }
+  .admin-shell .product-info,
+  .admin-shell .workflow-info { min-width: 0; }
+  .admin-shell .product-info :is(strong,small,span,b,em),
+  .admin-shell .workflow-info :is(strong,small,b) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  .admin-shell .product-card-prices {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+  }
+  .admin-shell .product-card-prices em { grid-column: 1/-1; }
+  .admin-shell .channel-manager-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: center;
+  }
+  .admin-shell .channel-manager-toolbar label { min-width: 0; grid-column: 1/-1; }
+  .admin-shell .channel-manager-toolbar > span { text-align: right; overflow-wrap: anywhere; }
+  .admin-shell .channel-product-cards .channel-product-card {
+    grid-template-columns: 64px minmax(0,1fr);
+    gap: 8px 10px;
+    padding: 10px;
+  }
+  .admin-shell .channel-product-cards .workflow-photo { width: 64px; height: 64px; }
+  .admin-shell .channel-product-card-top { flex-wrap: wrap; justify-content: flex-start; }
+  .admin-shell .channel-product-cards .workflow-row-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .admin-shell :is(.workflow-row-actions,.workflow-actions,.product-edit-actions) :is(button,a) {
+    min-width: 0;
+    min-height: 40px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-shell .orders-toolbar { width: 100%; }
+  .admin-shell .orders-toolbar button { flex: 1 1 130px; min-height: 40px; white-space: normal; }
+  .admin-shell .order-card-items > div {
+    grid-template-columns: 38px minmax(0,1fr);
+    align-items: start;
+  }
+  .admin-shell .order-card-items > div > b { grid-column: 2; }
+  .admin-shell .orders-console .order-card :is(header b,header small,.order-card-items strong,.order-card-items small,footer span) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  .admin-shell .orders-console .order-card :is(.order-card-items strong, .order-card-items small, footer) { font-size: 13px; }
+  .admin-shell :is(.product-pagination,.orders-pager,.product-tabs) { flex-wrap: wrap; justify-content: flex-start; }
+  .admin-shell :is(.product-pagination,.orders-pager,.product-tabs) button { min-height: 38px; }
+  .admin-shell :is(.orders-modal-backdrop,.sales-modal-backdrop) { padding: 8px; }
+  .admin-shell :is(.orders-detail-modal,.product-modal,.quality-review-modal) {
+    min-width: 0;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+    padding: 12px;
+    margin-top: 0;
+  }
+  .admin-shell :is(.orders-detail-modal > header,.sales-modal-head) > div { min-width: 0; }
+  .admin-shell :is(.orders-detail-modal > header,.sales-modal-head) > button { flex-shrink: 0; min-width: 38px; }
+  .admin-shell :is(.orders-detail-modal,.product-modal,.quality-review-modal) :is(h2,p,dt,dd,strong,small) {
+    overflow-wrap: anywhere;
+  }
+  .admin-shell :is(.order-detail-summary,.order-detail-actions,.quality-review-grid) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .admin-shell .order-detail-items > div { flex-wrap: wrap; gap: 4px 10px; }
+  .admin-shell :is(.product-list-panel,.product-workflows,.orders-console) :is(input:not([type=checkbox]),select,textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
