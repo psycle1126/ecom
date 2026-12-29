@@ -15,7 +15,11 @@ export async function proxy(request: NextRequest) {
   try {
     const user = await getPlatformUser(request.cookies.get(sessionCookie)?.value);
     if (!user) {
-      if (!path.startsWith('/api/')) return NextResponse.redirect(new URL('/login', request.url));
+      if (!path.startsWith('/api/')) {
+        const login = new URL('/login', request.url);
+        if (request.nextUrl.searchParams.get('assistant') === 'sunny') login.searchParams.set('assistant','sunny');
+        return NextResponse.redirect(login);
+      }
       return NextResponse.json({error: '로그인이 필요합니다.'}, {status: 401});
     }
     if (user.role === 'BRONZE' && path.startsWith('/api/') && path !== '/api/platform-auth/password' && (!safe || !bronzeRead.has(path))) {

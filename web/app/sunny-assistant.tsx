@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useRef, useState, type FormEvent} from 'react';
+import SunnyNotifications from './sunny-notifications';
 
 type Headline = {title:string; url:string; topic:string};
 type Message = {role:'user'|'assistant'; content:string};
@@ -70,37 +71,24 @@ export default function SunnyAssistant({page,onOpen}:{page:'home'|'assistant'|'h
     setError('');
     setBusy(true);
     setDraft('');
-    const context: Message[]=messages.concat({role:'user',content:question}).slice(-12);
+    const context: Message[]=messages.concat({role:'user',content:question}).slice(-8);
     setMessages([...context,{role:'assistant',content:''}]);
     try {
       const response=await fetch('/api/sunny',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:context,headlines:briefings.slice(0,12).map(row=>row.topic+' · '+row.title)})});
-      if(!response.ok||!response.body) {
-        const detail=await response.json().catch(()=>null);
-        throw Error(detail?.error||'써니에게 연결할 수 없습니다.');
+      const job=await response.json();
+      if(!response.ok)throw Error(job.error||'써니에게 연결할 수 없습니다.');
+      let reply=job.reply;
+      for(let attempt=0; job.id&&!reply&&attempt<80; attempt++){
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        const check=await fetch('/api/sunny?id='+encodeURIComponent(job.id),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        const result=await check.json();
+        if(!check.ok)throw Error(result.error||'써니에게 연결할 수 없습니다.');
+        reply=result.reply;
       }
-      const reader=response.body.getReader();
-      const decoder=new TextDecoder();
-      let buffer='',reply='';
-      try {
-        while(true){
-          const {done,value}=await reader.read();
-          if(done)break;
-          buffer+=decoder.decode(value,{stream:true});
-          const lines=buffer.split('\n');
-          buffer=lines.pop()||'';
-          for(const line of lines){
-            if(!line.startsWith('data:'))continue;
-            const payload=line.slice(5).trim();
-            if(!payload||payload==='[DONE]')continue;
-            const chunk=JSON.parse(payload);
-            const text=chunk.choices?.[0]?.delta?.content;
-            if(typeof text==='string'&&text){reply+=text;updateReply(reply);}
-          }
-        }
-      }finally{reader.releaseLock();}
       if(!reply)throw Error('답변을 받지 못했습니다. 다시 시도해 주세요.');
+      updateReply(reply);
     }catch(caught){
-      setMessages(rows=>rows.at(-1)?.content?rows:rows.slice(0,-1));
+      setMessages(rows=>rows.slice(0,-2));
       setDraft(question);
       setError(caught instanceof Error?caught.message:'써니에게 연결할 수 없습니다.');
     }finally{setBusy(false);}
@@ -116,6 +104,7 @@ export default function SunnyAssistant({page,onOpen}:{page:'home'|'assistant'|'h
     <article className="panel">
       <h2>써니의 브리핑</h2>
       <p>새로 나온 공개 소식이 있으면 운영 현황에 알려드립니다.</p>
+      <SunnyNotifications/>
       {categories.map(([,topic])=>{
         const rows=briefings.filter(row=>row.topic===topic);
         return <div key={topic} className="sunny-topic"><h3>{topic}</h3>{rows.length?

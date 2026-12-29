@@ -119,6 +119,9 @@ export default function Admin({connectedChannels=[],user,passwordError}:{connect
   const [usage,setUsage]=useState<{five_hour_remaining:number;weekly_remaining:number;checked_at:string}|null>(null);
   const current=navigation.find(n=>n.key===page)!;
   useEffect(()=>{const saved=window.localStorage.getItem('pharmcle-theme');if(saved==='dark')setTheme('dark')},[]);
+  useEffect(()=>{
+    if(user.role==='MASTER'&&new URLSearchParams(window.location.search).get('assistant')==='sunny')setCurrentPage('sunny');
+  },[user.role]);
   useEffect(()=>{try{const saved=JSON.parse(window.localStorage.getItem('pharmcle-work-plans')||'[]');if(Array.isArray(saved))setTasks(saved.filter(t=>typeof t.title==='string'&&typeof t.role==='string'&&!t.role.startsWith('써니')).slice(0,50))}catch{}},[]);
   useEffect(()=>{fetch('/api/agent-activity',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>setUsage(d.usage||null)).catch(()=>{})},[]);
   const choosePage=(key:Page)=>{setPage(key);setExpanded(expanded===key?null:key);setSubpage('');if(!submenus[key])setMobileMenuOpen(false)};

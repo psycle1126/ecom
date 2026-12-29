@@ -6,9 +6,11 @@ import {digest, sessionCookie, sessionSeconds, usernamePattern, verifyPassword} 
 export async function POST(request: NextRequest) {
   const redirect = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
   const form = await request.formData().catch(() => null);
+  const sunny = form?.get('assistant') === 'sunny';
+  const failure = (error: number) => redirect('/login?error='+error+(sunny?'&assistant=sunny':''));
   const username = String(form?.get('username') ?? '').trim().toLowerCase();
   const password = String(form?.get('password') ?? '');
-  if (!usernamePattern.test(username) || password.length < 8 || password.length > 128) return redirect('/login?error=1');
+  if (!usernamePattern.test(username) || password.length < 8 || password.length > 128) return failure(1);
 
   const sql = db();
   const token = randomBytes(32).toString('hex');
@@ -40,12 +42,12 @@ export async function POST(request: NextRequest) {
       `;
       return true;
     });
-    if (!authenticated) return redirect('/login?error=1');
-    const response = redirect('/');
+    if (!authenticated) return failure(1);
+    const response = redirect(sunny?'/?assistant=sunny':'/');
     response.cookies.set(sessionCookie, token, {httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: sessionSeconds});
     return response;
   } catch {
-    return redirect('/login?error=2');
+    return failure(2);
   }
 }
 
