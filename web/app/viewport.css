@@ -390,7 +390,7 @@ body:has(.admin-shell){height:100%;overflow:hidden}
     grid-template-columns: minmax(0,1fr);
   }
   .admin-shell .agent-room-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .admin-shell .agent-rooms-panel { height: min(72dvh,640px); }
+  .admin-shell .agent-rooms-panel { left: 8px; right: 8px; width: auto; height: min(72dvh,640px); }
   .admin-shell :is(.agent-room-bubble,.agent-chat-entry,.agent-dialog-bubble,.agent-task-link,.calendar-task) { overflow-wrap: anywhere; }
   .admin-shell .work-calendar-grid { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; }
   .admin-shell .work-calendar-grid > * { min-width: 0; padding-inline: 2px; }
