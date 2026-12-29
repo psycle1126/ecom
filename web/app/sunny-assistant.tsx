@@ -70,7 +70,7 @@ export default function SunnyAssistant({page,onOpen}:{page:'home'|'assistant'|'h
     setError('');
     setBusy(true);
     setDraft('');
-    const context: Message[]=[...messages,{role:'user',content:question}].slice(-12);
+    const context: Message[]=messages.concat({role:'user',content:question}).slice(-12);
     setMessages([...context,{role:'assistant',content:''}]);
     try {
       const response=await fetch('/api/sunny',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:context,headlines:briefings.slice(0,12).map(row=>row.topic+' · '+row.title)})});
