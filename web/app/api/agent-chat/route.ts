@@ -3,14 +3,13 @@ import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
 
 export const dynamic='force-dynamic';
-const employees=['마크(마케팅)','써니(영업)','Rachel(디자인)','샤론(CS/발주)'] as const;
+const employees=['마크(마케팅)','Rachel(디자인)','샤론(CS/발주)'] as const;
 type Employee=typeof employees[number];
 const employeeAlias:Record<string,Employee>={
   '마크':employees[0],'마크(마케팅)':employees[0],
-  '써니':employees[1],'써니(영업)':employees[1],
-  'anne':employees[2],'anne(디자인)':employees[2],'앤':employees[2],'앤(디자인)':employees[2],
-  'rachel':employees[2],'rachel(디자인)':employees[2],'레이첼':employees[2],'레이첼(디자인)':employees[2],
-  '샤론':employees[3],'샤론(cs/발주)':employees[3],
+  'anne':employees[1],'anne(디자인)':employees[1],'앤':employees[1],'앤(디자인)':employees[1],
+  'rachel':employees[1],'rachel(디자인)':employees[1],'레이첼':employees[1],'레이첼(디자인)':employees[1],
+  '샤론':employees[2],'샤론(cs/발주)':employees[2],
 };
 function resolveEmployee(value:string):Employee|null{
   const key=value.trim().replace(/\s+/g,'').toLocaleLowerCase('ko-KR');
@@ -23,15 +22,6 @@ async function perform(role:Employee,message:string){
   const sql=db();
   const date=today();
   const month=`${date.slice(0,7)}-01`;
-  if(role==='써니(영업)'){
-    const rows=await sql`SELECT COALESCE(SUM(supply_amount) FILTER (WHERE sale_date=${date}),0) AS today,
-      COALESCE(SUM(supply_amount) FILTER (WHERE sale_date>=${month}),0) AS month,
-      COALESCE(SUM(profit) FILTER (WHERE sale_date>=${month}),0) AS profit,
-      COUNT(*) FILTER (WHERE sale_date>=${month} AND unit_cost IS NULL)::int AS unknown
-      FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)')`;
-    const r=rows[0];
-    return `ERP 판매자료 점검 완료: 오늘 공급가액 ${number(r.today)}원, 이번 달 ${number(r.month)}원, 원가가 확인된 행의 이익금 ${number(r.profit)}원입니다. 이번 달 원가 미확인 ${number(r.unknown)}건은 이익 계산에서 제외했습니다. 요청 “${message}”에 필요한 추가 분석은 상품코드·기간을 지정해 주세요.`;
-  }
   if(role==='마크(마케팅)'){
     const rows=await sql`SELECT product_name,SUM(quantity) AS quantity,SUM(supply_amount) AS supply
       FROM actual_sales WHERE sale_date>=${month} AND distribution IN ('온라인(B2C)','온라인(직매입)','온라인PCO(잡스프로)') AND COALESCE(product_name,'') !~* '(모니터링[[:space:]]*트랩|먹이[[:space:]]*캡|물류비)'
@@ -59,7 +49,7 @@ export async function POST(request:NextRequest){
   if(!message)return NextResponse.json({error:'업무 내용을 입력해 주세요.'},{status:400});
   const resolvedRole=requestedRole?resolveEmployee(requestedRole):null;
   if(requestedRole&&!resolvedRole)return NextResponse.json({error:'담당 직원을 찾을 수 없습니다. Rachel(디자인) 또는 목록에 표시된 직원 이름을 선택해 주세요.'},{status:400});
-  const role:Employee=resolvedRole||(/매출|판매량|영업|공급가액/.test(message)?employees[1]:/이미지|상세|디자인/.test(message)?employees[2]:/상품|재고|주문|문의|발주|CS/.test(message)?employees[3]:employees[0]);
+  const role:Employee=resolvedRole||(/이미지|상세|디자인/.test(message)?employees[1]:/상품|재고|주문|문의|발주|CS/.test(message)?employees[2]:employees[0]);
   try{
     const sql=db();
     await sql`INSERT INTO agent_activity(role,status,message) VALUES (${role},'지시',${message})`;

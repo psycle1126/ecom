@@ -4,7 +4,6 @@ import {createPortal} from 'react-dom';
 
 const staff=[
   {name:'마크(마케팅)',scope:'마케팅 기획·상품 분석'},
-  {name:'써니(영업)',scope:'매출·원가·영업 분석'},
   {name:'Rachel(디자인)',scope:'MARK와 협업한 B2B 홍보·브랜드 디자인, 상품 대표컷·상세 이미지 점검 및 판매 개선 제안'},
   {name:'샤론(CS/발주)',scope:'주문·문의·상품 매핑 점검'},
 ];

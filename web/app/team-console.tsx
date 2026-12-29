@@ -27,9 +27,8 @@ export default function TeamConsole(){
       append('샤론(CS/발주)','상품 자료 확인 완료. 주문·문의 채널의 공식 API 인증 전에는 새 주문이나 고객 문의를 자동 처리할 수 없습니다.');
     }else append('레이첼(디자인)',`상품 조회 실패: ${String(products.reason)}`);
     if(sales.status==='fulfilled'){
-      append('써니(영업)',`이번 달 ERP 공급가액 ${Number(sales.value.totals?.month||0).toLocaleString('ko-KR')}원을 확인했습니다. 품번별 원가가 확인된 판매행의 이익금은 ${Number(sales.value.totals?.month_known_supply||0)-Number(sales.value.totals?.month_cost||0)}원입니다.`);
       append('마크(마케팅)',`이번 달 인기상품 ${Number(sales.value.popular?.length||0)}개를 확인했습니다. 경쟁 검색 순위는 외부 채널 자료 연결 후 분석할 수 있습니다.`);
-    }else append('써니(영업)',`매출 조회 실패: ${String(sales.reason)}`);
+    }else append('마크(마케팅)',`매출 조회 실패: ${String(sales.reason)}`);
     setRunning(false);
   },[append,running]);
   const send=async()=>{const value=input.trim();if(!value||running)return;setInput('');setRunning(true);try{const response=await fetch('/api/agent-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:value})});const data=await response.json();if(!response.ok)throw Error(data.error||'요청 처리 실패');setRemoteMessages(old=>[...old,{id:Date.now(),role:'관리자',text:value,time:stamp()},{id:Date.now()+1,role:data.role,text:data.reply,time:stamp()}]);}catch(error){append('시스템',String(error))}finally{setRunning(false)}};
