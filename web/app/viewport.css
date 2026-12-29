@@ -123,17 +123,12 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .admin-shell .topbar-title{min-width:0}
   .admin-shell .topbar-title>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .admin-shell .topbar-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0}
-  .admin-shell .topbar-actions details{position:relative}
-  .admin-shell .topbar-actions details[open]{flex:1 0 100%;order:1;min-width:0}
-  .admin-shell .topbar-actions details[open] form{position:static;width:100%;display:grid;gap:8px;margin-top:6px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
-  .admin-shell .sticky-head:has(.topbar-actions details[open]){position:relative}
-  .admin-shell .topbar-actions details form label,.admin-shell .topbar-actions details form input{display:block;width:100%;min-width:0;box-sizing:border-box}
   .admin-shell .page-body{padding:16px 12px max(72px,env(safe-area-inset-bottom))}
   .admin-shell :is(.channel-grid,.flow-grid,.team-grid,.dash-grid,.sales-source-pair,.sales-analysis-grid){grid-template-columns:minmax(0,1fr)}
   .admin-shell :is(.dash-grid,.channel-grid,.flow-grid,.team-grid)>*{grid-column:auto;min-width:0;max-width:100%}
   .admin-shell :is(.sales-detail-table,.product-table,.order-table){max-width:100%;overflow-x:auto}
   .staff-account-form{grid-template-columns:minmax(0,1fr)}
-  .staff-account-panel :is(input,select),.admin-shell .topbar-actions details input{font-size:16px}
+  .staff-account-panel :is(input,select),.password-settings-form input{font-size:16px}
   .staff-account-panel button{min-height:44px}
   .staff-account-list li>span{flex-basis:100%}
 }
@@ -426,8 +421,8 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .admin-shell .ticker-bar .ticker-group {
     display: grid;
     grid-template-columns: 88px minmax(0,1fr);
-    min-height: 32px;
-    padding: 3px 12px;
+    min-height: 24px;
+    padding: 1px 10px;
   }
   .admin-shell .ticker-label { text-align: center; }
   .admin-shell .ticker-track a { max-width: none; overflow: visible; text-overflow: clip; }
@@ -453,4 +448,50 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .agent-rooms-panel .agent-room-compose { grid-template-columns: minmax(0,1fr); }
   .agent-rooms-panel :is(.agent-room-bubble,button) { overflow-wrap: anywhere; }
   .agent-rooms-panel .agent-room-compose textarea { min-width: 0; max-width: 100%; font-size: 16px; }
+}
+
+.password-settings { margin-bottom: 12px; }
+.password-settings h2 { margin: 0 0 12px; }
+.password-settings-form {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 8px;
+}
+.password-settings-form label { display: grid; gap: 4px; min-width: 0; }
+.password-settings-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.password-settings-form button { justify-self: start; min-height: 40px; }
+@media (max-width: 760px) {
+  .admin-shell .topbar {
+    padding: 5px 10px 4px;
+    gap: 4px 8px;
+  }
+  .admin-shell .topbar-actions {
+    position: static;
+    width: 100%;
+    gap: 5px;
+    height: auto;
+  }
+  .admin-shell .topbar-actions .theme-switch {
+    order: -1;
+    flex: 0 0 auto;
+    gap: 2px;
+    padding: 2px;
+  }
+  .admin-shell .topbar-actions .theme-switch button {
+    padding: 5px 7px;
+    min-height: 30px;
+    line-height: 1.2;
+  }
+  .admin-shell .topbar-actions > :is(form,.topbar-refresh) { flex: 0 0 auto; }
+  .admin-shell .ticker-label { padding: 2px 5px; line-height: 1.3; }
+  .admin-shell .ticker-window { line-height: 1.3; }
 }
