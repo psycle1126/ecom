@@ -16,7 +16,9 @@ const kstDate=(value:string|Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'As
 const canonicalRole=(role:string)=>/^(anne|앤|레이첼|rachel)/i.test(role)?'Rachel(디자인)':role;
 const portrait=(role:string)=>canonicalRole(role).startsWith('Rachel')?3:canonicalRole(role).startsWith('샤론')?2:Math.max(0,staff.findIndex(person=>person.name===canonicalRole(role)));
 
-export default function AgentWork({showDashboard=true,theme="light"}:{showDashboard?:boolean;theme?:"light"|"dark"}){
+export default function AgentWork({showDashboard=true,theme="light",sunnyChat}:{
+  showDashboard?:boolean; theme?:"light"|"dark"; sunnyChat?:{open:boolean;toggle:()=>void;close:()=>void};
+}){
   const [rows,setRows]=useState<Activity[]>([]),[items,setItems]=useState<WorkItem[]>([]),[positions,setPositions]=useState<Position[]>([]);
   const [dialog,setDialog]=useState<Dialog|null>(null),[scopeDraft,setScopeDraft]=useState(''),[taskDraft,setTaskDraft]=useState(''),[chatDraft,setChatDraft]=useState('');
   const [reply,setReply]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[resetAt,setResetAt]=useState('');
@@ -60,7 +62,12 @@ export default function AgentWork({showDashboard=true,theme="light"}:{showDashbo
   </section>}
     {portalReady&&createPortal(<aside className="right-quick-dock" data-theme={theme} aria-label="빠른 메뉴">
       <button type="button" className="quick-dock-button" onClick={()=>window.location.reload()} title="새로고침" aria-label="새로고침"><span>↻</span><small>새로고침</small></button>
-      <button type="button" className={`quick-dock-button ${dockOpen?'active':''}`} onClick={()=>setDockOpen(value=>!value)} title="AI 채팅방" aria-label="AI 채팅방 열기" aria-expanded={dockOpen}><span>▤</span><small>AI 채팅방</small></button>
+      <button type="button" className={`quick-dock-button ${dockOpen?'active':''}`} onClick={()=>{sunnyChat?.close();setDockOpen(value=>!value)}} title="AI 채팅방" aria-label="AI 채팅방 열기" aria-expanded={dockOpen}><span>▤</span><small>AI 채팅방</small></button>
+      {sunnyChat&&<button type="button" id="sunny-chat-trigger" className={`quick-dock-button ${sunnyChat.open?'active':''}`}
+        aria-label="써니 채팅방" aria-expanded={sunnyChat.open} aria-controls={sunnyChat.open?'sunny-floating-chat':undefined}
+        onClick={()=>{setDockOpen(false);sunnyChat.toggle()}}>
+        <span className="sunny-avatar sunny-avatar-dock" aria-hidden="true"/><small>써니 채팅방</small>
+      </button>}
       <a className="quick-dock-button" href="https://www.zapspro.co.kr/" target="_blank" rel="noopener noreferrer" title="잡스프로몰 바로가기" aria-label="잡스프로몰 바로가기"><span className="quick-z-mark">Z</span><small>잡스프로몰</small></a>
       <a className="quick-dock-button" href="https://t5v4qebynuokcr9tzdqzrm.streamlit.app/" target="_blank" rel="noopener noreferrer" title="다른 플랫폼 바로가기" aria-label="다른 플랫폼 바로가기"><span>↗</span><small>다른 플랫폼</small></a>
     </aside>,document.body)}

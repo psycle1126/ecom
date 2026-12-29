@@ -110,6 +110,7 @@ export default function Admin({connectedChannels=[],user,passwordError}:{connect
   const setPage=(key:Page)=>{if(canVisit(key))setCurrentPage(key)};
   const [theme,setTheme]=useState<'light'|'dark'>('light');
   const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
+  const [sunnyChatOpen,setSunnyChatOpen]=useState(false);
   const [expanded,setExpanded]=useState<Page|null>(null);
   const [subpage,setSubpage]=useState('');
   const [modal,setModal]=useState(false);
@@ -140,7 +141,8 @@ export default function Admin({connectedChannels=[],user,passwordError}:{connect
     </aside>
     <main className="admin-main"><div className="sticky-head"><header className="topbar"><button className="mobile-menu-toggle" aria-controls="workspace-navigation" aria-expanded={mobileMenuOpen} onClick={()=>setMobileMenuOpen(!mobileMenuOpen)}>☰ 메뉴</button><div className="topbar-title"><div>팜클 <span>/</span> {current.name}{subpage&&<><span>/</span> {subpage}</>}</div><small>{user.name} · {user.role === 'MASTER' ? '마스터' : user.role === 'ADMIN' ? '관리자' : '브론즈'}</small></div><div className="topbar-actions"><form action="/api/platform-auth/logout" method="post"><button className="button-outline">로그아웃</button></form><div className="theme-switch" role="group" aria-label="화면 모드"><button className={theme==='light'?'active':''} onClick={()=>chooseTheme('light')} aria-pressed={theme==='light'}>☀ 일반모드</button><button className={theme==='dark'?'active':''} onClick={()=>chooseTheme('dark')} aria-pressed={theme==='dark'}>☾ 야간모드</button></div><button className="topbar-refresh" onClick={()=>window.location.reload()} aria-label="플랫폼 새로고침" title="플랫폼 새로고침">↻</button></div></header><Ticker/></div>
       <div className="page-body"><div className="page-head"><div><span className="eyebrow">PHARMCLE WORKSPACE</span><h1>{subpage||current.name}</h1><p>{flows[page].subtitle}</p></div></div>
-      {user.role!=='BRONZE' && <AgentWork showDashboard={page==='work'} theme={theme}/>}
+      {user.role!=='BRONZE' && <AgentWork showDashboard={page==='work'} theme={theme}
+        sunnyChat={user.role==='MASTER'?{open:sunnyChatOpen,toggle:()=>setSunnyChatOpen(value=>!value),close:()=>setSunnyChatOpen(false)}:undefined}/>}
       {page==='settings' && <section className="panel password-settings" aria-labelledby="password-settings-title">
         <h2 id="password-settings-title">비밀번호 변경</h2>
         <form className="password-settings-form" action="/api/platform-auth/password" method="post"><label>현재 비밀번호 <input name="current" type="password" autoComplete="current-password" required maxLength={128}/></label><label>새 비밀번호 <input name="next" type="password" autoComplete="new-password" required minLength={user.role === 'BRONZE' ? 8 : 12} maxLength={128}/></label><button className="button-primary" type="submit">비밀번호 변경</button>{passwordError && <p role="alert">현재 비밀번호 또는 새 비밀번호를 확인해 주세요.</p>}</form>
@@ -149,7 +151,9 @@ export default function Admin({connectedChannels=[],user,passwordError}:{connect
         <summary>내 비밀번호 변경</summary>
         <form className="password-settings-form" action="/api/platform-auth/password" method="post"><label>현재 비밀번호 <input name="current" type="password" autoComplete="current-password" required maxLength={128}/></label><label>새 비밀번호 <input name="next" type="password" autoComplete="new-password" required minLength={user.role === 'BRONZE' ? 8 : 12} maxLength={128}/></label><button className="button-primary" type="submit">비밀번호 변경</button>{passwordError && <p role="alert">현재 비밀번호 또는 새 비밀번호를 확인해 주세요.</p>}</form>
       </details>}
-      {user.role==='MASTER' && <SunnyAssistant page={page==='sunny'?'assistant':page==='home'?'home':'hidden'} onOpen={()=>choosePage('sunny')}/>}
+      {user.role==='MASTER' && <SunnyAssistant page={page==='sunny'?'assistant':page==='home'?'home':'hidden'} theme={theme}
+        chatOpen={sunnyChatOpen} onChatClose={()=>setSunnyChatOpen(false)}
+        onOpen={()=>{choosePage('sunny');setSunnyChatOpen(false)}}/>}
       {page==='staff-accounts' && user.role==='MASTER' && <PlatformUsers/>}
       {page==='home'&&<Dashboard onPage={setPage} />}
       {page==='products'&&(!subpage||subpage==='운영상품'?<ProductList/>:subpage==='쇼핑몰 상품관리'?<ChannelProductManager/>:<ProductWorkflows view={subpage}/>)}
