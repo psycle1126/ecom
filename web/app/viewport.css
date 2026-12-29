@@ -124,7 +124,9 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .admin-shell .topbar-title>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .admin-shell .topbar-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0}
   .admin-shell .topbar-actions details{position:relative}
-  .admin-shell .topbar-actions details[open] form{position:absolute;top:calc(100% + 5px);left:0;z-index:60;width:min(290px,calc(100vw - 24px));display:grid;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+  .admin-shell .topbar-actions details[open]{flex:1 0 100%;order:1;min-width:0}
+  .admin-shell .topbar-actions details[open] form{position:static;width:100%;display:grid;gap:8px;margin-top:6px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+  .admin-shell .sticky-head:has(.topbar-actions details[open]){position:relative}
   .admin-shell .topbar-actions details form label,.admin-shell .topbar-actions details form input{display:block;width:100%;min-width:0;box-sizing:border-box}
   .admin-shell .page-body{padding:16px 12px max(72px,env(safe-area-inset-bottom))}
   .admin-shell :is(.channel-grid,.flow-grid,.team-grid,.dash-grid,.sales-source-pair,.sales-analysis-grid){grid-template-columns:minmax(0,1fr)}
@@ -421,8 +423,16 @@ body:has(.admin-shell){height:100%;overflow:hidden}
 }
 @media (max-width: 760px) {
   .admin-shell .ticker-bar { grid-template-columns: minmax(0,1fr); }
-  .admin-shell .ticker-group { min-height: 36px; padding: 4px 12px; }
-  .admin-shell .ticker-group:nth-child(n+2) { display: none; }
+  .admin-shell .ticker-bar .ticker-group {
+    display: grid;
+    grid-template-columns: 88px minmax(0,1fr);
+    min-height: 32px;
+    padding: 3px 12px;
+  }
+  .admin-shell .ticker-label { text-align: center; }
+  .admin-shell .ticker-track a { max-width: none; overflow: visible; text-overflow: clip; }
+  .admin-shell .ticker-window { align-self: center; }
+  .admin-shell .ticker-window .ticker-pending { line-height: 1.4; }
 }
 
 /* The scrolling duration is measured per lane so all three move at the same speed. */
