@@ -82,7 +82,6 @@ body:has(.admin-shell){height:100%;overflow:hidden}
 .admin-shell .side-weather{min-width:0;max-width:100%;overflow:hidden}
 .admin-shell .side-weather>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin-shell .sticky-head,.admin-shell .sticky-head:after,.admin-shell .ticker-bar,.admin-shell .ticker-group{border-bottom:0!important;box-shadow:none!important}
-.admin-shell .ticker-track{animation-duration:18s!important}
 .admin-shell .sales-source-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;grid-column:1/-1;align-items:start}
 .admin-shell .sales-source-pair>.sales-recent-card,.admin-shell .sales-source-pair>.sales-company-card{grid-column:auto;min-width:0}
 .admin-shell .sales-source-pair .sales-widget-head{display:block}
@@ -102,11 +101,6 @@ body:has(.admin-shell){height:100%;overflow:hidden}
 .admin-shell .ticker-bar::-webkit-scrollbar,.admin-shell .ticker-group::-webkit-scrollbar,.admin-shell .ticker-window::-webkit-scrollbar,.admin-shell .ticker-track::-webkit-scrollbar,.admin-shell .ticker-items::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 @media(prefers-reduced-motion:reduce){.admin-shell .ticker-track{animation:none!important;max-width:none!important;overflow:hidden!important}}
 
-/* Keep the ticker moving while clipping overflow: no scrollbar, including reduced-motion systems. */
-@media(prefers-reduced-motion:reduce){
- .admin-shell .ticker-track{animation:headline-scroll 18s linear infinite!important;animation-play-state:running!important;max-width:none!important;overflow:hidden!important;width:max-content!important}
- .admin-shell .ticker-window,.admin-shell .ticker-items{overflow:hidden!important}
-}
 
 .mobile-menu-toggle,.mobile-menu-close,.mobile-menu-backdrop{display:none}
 .staff-account-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;align-items:end}
@@ -429,4 +423,24 @@ body:has(.admin-shell){height:100%;overflow:hidden}
   .admin-shell .ticker-bar { grid-template-columns: minmax(0,1fr); }
   .admin-shell .ticker-group { min-height: 36px; padding: 4px 12px; }
   .admin-shell .ticker-group:nth-child(n+2) { display: none; }
+}
+
+/* The scrolling duration is measured per lane so all three move at the same speed. */
+.admin-shell .ticker-track { gap: 0!important; }
+.admin-shell .ticker-items { padding-inline-end: 30px; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell .ticker-track { animation: none!important; }
+}
+@media (max-width: 760px) {
+  body:has(.admin-side.mobile-open) :is(.right-quick-dock,.agent-rooms-panel) { display: none; }
+  .agent-rooms-panel {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    height: min(72dvh,640px);
+  }
+  .agent-rooms-panel .agent-room-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agent-rooms-panel .agent-room-compose { grid-template-columns: minmax(0,1fr); }
+  .agent-rooms-panel :is(.agent-room-bubble,button) { overflow-wrap: anywhere; }
+  .agent-rooms-panel .agent-room-compose textarea { min-width: 0; max-width: 100%; font-size: 16px; }
 }
