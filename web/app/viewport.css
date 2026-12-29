@@ -298,3 +298,101 @@ body:has(.admin-shell){height:100%;overflow:hidden}
     font-size: 16px;
   }
 }
+
+@media (max-width: 760px) {
+  .admin-shell .page-body > .product-list-head,
+  .admin-shell :is(.panel-head,.work-head,.day-editor > header,.sales-widget-head,.sales-search-header) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .admin-shell :is(.panel-head,.work-head,.sales-widget-head,.product-list-head) > * { min-width: 0; }
+  .admin-shell .page-body > .product-list-head > button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  .admin-shell :is(.panel-head,.work-head,.sales-reference-card,.agent-work-card,.channel-card,.notice) {
+    overflow-wrap: anywhere;
+  }
+  .admin-shell :is(.sales-analysis-grid,.sales-summary-grid,.ranking-pair,.sales-search-fields,.sales-report-fields,.agent-work-grid,.workboard) {
+    grid-template-columns: minmax(0,1fr);
+    min-width: 0;
+  }
+  .admin-shell :is(.sales-analysis-grid,.ranking-pair,.workboard) > * { min-width: 0; max-width: 100%; }
+  .admin-shell .sales-report-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 7px;
+  }
+  .admin-shell .sales-report-actions > label {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  .admin-shell :is(.sales-report-actions,.sales-periods,.progress-actions,.agent-work-card-actions,.agent-room-tabs,.agent-inline-chat-tabs) :is(button,a) {
+    min-width: 0;
+    min-height: 40px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  .admin-shell .sales-periods {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    max-width: 100%;
+    width: 100%;
+  }
+  .admin-shell .sales-product-search {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .admin-shell :is(.sales-report-actions,.sales-search-fields,.sales-product-search,.workflow-search-line,.agent-dialog-form,.agent-room-compose,.agent-inline-chat-compose,.work-form,.progress-form) :is(input:not([type=checkbox]),textarea,select) {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    font-size: 16px;
+  }
+  .admin-shell :is(.sales-company-row,.sales-source-row) {
+    grid-template-columns: 26px minmax(0,1fr) 36px;
+    gap: 5px 7px;
+    padding: 8px;
+  }
+  .admin-shell .sales-source-row { grid-template-columns: 26px minmax(0,1fr); }
+  .admin-shell :is(.sales-company-row,.sales-source-row) > strong {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    text-align: left;
+  }
+  .admin-shell .sales-company-row > .sales-company-open { grid-column: 3; grid-row: 1/3; }
+  .admin-shell .sales-company-main :is(b,button,small,strong,span) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-shell :is(.sales-summary-grid,.sales-search-results) > * { min-width: 0; }
+  .admin-shell .sales-chart-legend { flex-wrap: wrap; gap: 6px 10px; }
+  .admin-shell .sales-modal {
+    max-width: 100%;
+    min-width: 0;
+    max-height: calc(100dvh - 22px);
+    overflow: auto;
+  }
+  .admin-shell :is(.customer-table,.sales-detail-table) { max-width: 100%; overflow-x: auto; }
+  .admin-shell .agent-work-card-head { min-width: 0; }
+  .admin-shell .agent-work-card-head > div { min-width: 0; }
+  .admin-shell .agent-work-card-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-shell :is(.agent-history-compose,.agent-inline-chat-compose,.agent-room-compose,.workflow-search-line,.work-form,.progress-form) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  .admin-shell .agent-room-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-shell .agent-rooms-panel { height: min(72dvh,640px); }
+  .admin-shell :is(.agent-room-bubble,.agent-chat-entry,.agent-dialog-bubble,.agent-task-link,.calendar-task) { overflow-wrap: anywhere; }
+  .admin-shell .work-calendar-grid { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; }
+  .admin-shell .work-calendar-grid > * { min-width: 0; padding-inline: 2px; }
+  .admin-shell :is(.channel-card .card-foot,.progress-actions) { flex-wrap: wrap; }
+}
