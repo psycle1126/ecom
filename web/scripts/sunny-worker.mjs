@@ -149,7 +149,9 @@ async function processPush(sql) {
     if (!claimed.length) continue;
     if (device.seen_ids && ids.some((id) => !seen.includes(id)) && !(await push(sql, device))) continue;
     const next = [...new Set([...ids, ...seen])].slice(0,100);
-    await sql`UPDATE private.sunny_push_devices SET seen_ids = ${sql.array(next)} WHERE endpoint = ${device.endpoint}`;
+    await sql`UPDATE private.sunny_push_devices
+      SET seen_ids = ARRAY(SELECT jsonb_array_elements_text(${sql.json(next)}::jsonb))
+      WHERE endpoint = ${device.endpoint}`;
   }
 }
 

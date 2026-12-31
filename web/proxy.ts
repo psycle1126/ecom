@@ -8,6 +8,7 @@ const bronzeRead = new Set(['/api/ops-summary', '/api/sales', '/api/products', '
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/$/, '') || '/';
   const safe = request.method === 'GET' || request.method === 'HEAD';
+  if (path === '/api/sunny/cloud-push' && request.method === 'POST') return NextResponse.next();
   if (!safe && request.headers.get('origin') !== requestOrigin(request)) {
     return NextResponse.json({error: '허용되지 않은 요청입니다.'}, {status: 403});
   }

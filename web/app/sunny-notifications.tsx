@@ -12,6 +12,7 @@ async function saveSubscription(body: object) {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
   });
   if(!response.ok) throw new Error((await response.json().catch(()=>null))?.error || '알림 설정을 저장하지 못했습니다.');
+  return response.json();
 }
 
 export default function SunnyNotifications() {
@@ -84,13 +85,13 @@ export default function SunnyNotifications() {
         setSubscription(device);
         setMessage('이 기기에 새 소식 알림을 연결했습니다.');
       } else if(subscription) {
-        await saveSubscription({endpoint:subscription.endpoint,action:action==='disable'?'unsubscribe':'test'});
+        const result=await saveSubscription({endpoint:subscription.endpoint,action:action==='disable'?'unsubscribe':'test'});
         if(action==='disable'){
           await subscription.unsubscribe();
           setSubscription(null);
           setMessage('이 기기의 알림을 껐습니다.');
         } else {
-          setMessage('테스트 알림을 요청했습니다.');
+          setMessage(result.delaySeconds===15?'15초 뒤 이 기기에 테스트 알림을 보냅니다. 지금 사이트를 닫으세요.':'테스트 알림을 요청했습니다.');
         }
       }
     } catch(error) {

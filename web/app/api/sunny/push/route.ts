@@ -1,6 +1,10 @@
-import {NextRequest} from 'next/server';
+import {after, NextRequest} from 'next/server';
+import {setTimeout as delay} from 'node:timers/promises';
 import {sunnyJson, sunnyOwner} from '../../../../lib/sunny-auth';
 import {db} from '../../../../lib/db';
+import {cloudPushConfig, pushSunnyDevice} from '../../../../lib/sunny-cloud-push.mjs';
+
+export const maxDuration = 40;
 
 const trustedHosts = new Set([
   'fcm.googleapis.com', 'web.push.apple.com', 'updates.push.services.mozilla.com',
@@ -35,6 +39,27 @@ export async function POST(request: NextRequest) {
     return sunnyJson({ok:true});
   }
   if (data.action === 'test') {
+    const config = await cloudPushConfig(sql).catch(() => null);
+    if (config && config.owner === owner.username) {
+      const [device] = await sql`
+        SELECT endpoint, subscription, user_id FROM private.sunny_push_devices
+        WHERE endpoint=${endpoint} AND user_id=${owner.id}
+      `;
+      if (!device) return sunnyJson({error:'이 기기에서 알림을 먼저 켜 주세요.'}, 404);
+      after(async () => {
+        await delay(15000);
+        const [current] = await sql`
+          SELECT d.endpoint, d.subscription, d.user_id
+          FROM private.sunny_push_devices d JOIN private.platform_users u ON u.id=d.user_id
+          WHERE d.endpoint=${device.endpoint} AND d.user_id=${owner.id} AND u.active AND u.role='MASTER'
+        `;
+        if (current) {
+          const result = await pushSunnyDevice(sql, current, config.vapidDetails);
+          console.info('Sunny cloud test notification', {result});
+        }
+      });
+      return sunnyJson({ok:true,delaySeconds:15}, 202);
+    }
     const result = await sql`
       UPDATE private.sunny_push_devices SET test_requested = true
       WHERE endpoint = ${endpoint} AND user_id = ${owner.id} RETURNING endpoint
